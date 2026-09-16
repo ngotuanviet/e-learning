@@ -15,3 +15,8 @@
     }
   }
 }
+@layer base {
+  body {
+    @apply bg-gray-200;
+  }
+}

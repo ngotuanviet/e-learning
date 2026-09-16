@@ -7,7 +7,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
       <aside className="sidebar  ">
         <Sidebar />
       </aside>
-      <main>{children}</main>
+      <main className='p-5'>{children}</main>
     </div>
   )
 }

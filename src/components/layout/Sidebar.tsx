@@ -13,7 +13,7 @@ const MenuItem = ({ name, url, icon }: TMenuItem) => {
 }
 const Sidebar = () => {
   return (
-    <div className='p-5 border-r border-r-gray-200 h-screen '>
+    <div className='p-5 border-r border-r-gray-200 h-screen bg-white '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
         <span className="text-primary font-bold">U</span>
         cademy</Link>
