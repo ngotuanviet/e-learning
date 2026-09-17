@@ -10,7 +10,7 @@ export interface IUser extends Document {
   courses: Schema.Types.ObjectId[];
   status: EUserStatus;
   role: EUserRole;
-  createdAt: Date;
+  created_at: Date;
 }
 const userSchema = new Schema<IUser>({
   clerkId: { type: String, required: true, unique: true },
@@ -21,7 +21,7 @@ const userSchema = new Schema<IUser>({
   courses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
   status: { type: String, enum: Object.values(EUserStatus), default: EUserStatus.ACTIVE },
   role: { type: String, enum: Object.values(EUserRole), default: EUserRole.USER },
-  createdAt: { type: Date, default: Date.now },
+  created_at: { type: Date, default: Date.now },
 });
 const User = models.User || model<IUser>("User", userSchema);
 
