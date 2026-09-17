@@ -1,5 +1,6 @@
 'use client'
 import ActiveLink from '@/components/common/ActiveLink'
+import { ModeToggle } from '@/components/common/ModeToggle'
 import { menuItemData } from '@/constants'
 import { TMenuItem } from '@/types'
 import { UserButton } from '@clerk/nextjs'
@@ -14,7 +15,7 @@ const MenuItem = ({ name, url, icon }: TMenuItem) => {
 }
 const Sidebar = () => {
   return (
-    <div className='p-5 border-r border-r-gray-200 h-screen bg-white flex flex-col '>
+    <div className='p-5 border-r border-r-gray-200 h-screen dark:bg-grayDarker dark:border-r-gray-200/10 bg-white flex flex-col '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
         <span className="text-primary font-bold">U</span>
         cademy</Link>
@@ -26,9 +27,11 @@ const Sidebar = () => {
           ))
         }
       </ul>
-      <div className='flex justify-end mt-auto'>
+      <div className='flex justify-end  items-center mt-auto gap-5'>
+        <ModeToggle />
         <UserButton />
       </div>
+
     </div>
   )
 }

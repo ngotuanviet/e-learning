@@ -5,8 +5,9 @@ import { manrope } from "@/utils";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { ThemeProvider } from "@/components/common/ThemeProvider";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
   title: "E-learning",
@@ -15,17 +16,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <ClerkProvider>
-      <html
-        lang="en"
-        suppressHydrationWarning className={cn("font-sans", geist.variable)}
+    <ThemeProvider attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange >
+      <ClerkProvider>
+        <html
+          lang="en"
+          suppressHydrationWarning className={cn("font-sans", geist.variable)}
 
-      >
-        <body className={`${manrope.className}  font-primary`} >
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+        >
+          <body className={`${manrope.className}  font-primary`} >
+            {children}
+          </body>
+        </html>
+      </ClerkProvider>
+    </ThemeProvider>
+
 
   );
 }

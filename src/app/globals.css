@@ -1,8 +1,16 @@
 @import "tailwindcss";
-
+@custom-variant dark (&:where(.dark, .dark *));
+@layer base {
+  body {
+    @apply bg-gray-200 dark:bg-grayDarkest dark:text-gray-100;
+  }
+}
 @theme inline {
   --font-primary: var(--font-manrope);
   --color-primary: #615efc;
+  --color-grayDarkest: #131316;
+  --color-grayDarker: #212126;
+  --color-grayDark: #9394a1;
 }
 
 @theme {
@@ -39,11 +47,5 @@
     to {
       stroke-dashoffset: 0;
     }
-  }
-}
-
-@layer base {
-  body {
-    @apply bg-gray-200;
   }
 }
