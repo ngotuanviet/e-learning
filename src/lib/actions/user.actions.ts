@@ -3,12 +3,11 @@
 import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateUserParams } from "@/types";
-import { log } from "util";
 
 export default async function createUser(params: TCreateUserParams): Promise<TCreateUserParams | undefined> {
   try {
 
-    connectMongo();
+    await connectMongo();
     const newUser: TCreateUserParams = await User.create(params);
     console.log("User created successfully:", newUser);
     return newUser;

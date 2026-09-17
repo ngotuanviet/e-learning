@@ -1,9 +1,10 @@
 'use client'
 import ActiveLink from '@/components/common/ActiveLink'
 import { ModeToggle } from '@/components/common/ModeToggle'
+import { IconUsers } from '@/components/icon'
 import { menuItemData } from '@/constants'
 import { TMenuItem } from '@/types'
-import { UserButton } from '@clerk/nextjs'
+import { useAuth, UserButton } from '@clerk/nextjs'
 
 import Link from 'next/link'
 
@@ -14,6 +15,7 @@ const MenuItem = ({ name, url, icon }: TMenuItem) => {
   return <li><ActiveLink url={url}>{icon} {name}</ActiveLink></li>
 }
 const Sidebar = () => {
+  const { userId } = useAuth()
   return (
     <div className='p-5 border-r border-r-gray-200 h-screen dark:bg-grayDarker dark:border-r-gray-200/10 bg-white flex flex-col '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
@@ -29,7 +31,13 @@ const Sidebar = () => {
       </ul>
       <div className='flex justify-end  items-center mt-auto gap-5'>
         <ModeToggle />
-        <UserButton />
+        {!userId ?
+          <Link href={"/sign-in"} className='size-10 rounded-lg bg-primary flex  text-white items-center justify-center p-1'>
+            <IconUsers />
+          </Link> : <UserButton />
+        }
+
+
       </div>
 
     </div>

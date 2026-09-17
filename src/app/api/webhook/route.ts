@@ -33,16 +33,15 @@ export async function POST(req: Request) {
   if (eventType === "user.created") {
     const userData = msg.data;
     console.log("User created:", userData);
-    // Handle the user.created event here
-    const { id, username, email_addresses, image_url } = msg.data;
+    const { id, username, email_addresses, image_url, first_name, last_name } = msg.data;
     const user = await createUser({
       clerkId: id,
-      username: username!,
-      name: username!,
-      email: email_addresses[0].email_address,
+      username: username || email_addresses[0]?.email_address.split("@")[0] || id,
+      name: `${first_name ?? ""} ${last_name ?? ""}`.trim() || username || email_addresses[0]?.email_address.split("@")[0] || id,
+      email: email_addresses[0]?.email_address,
       avatar: image_url,
     })
-    console.log("🚀 ~ POST ~  msg.data;:", msg.data);
+    console.log("🚀 ~ POST ~  user created:", user);
   }
 
   // Rest
