@@ -7,4 +7,12 @@ type TMenuItem = {
   url: string,
   icon?: React.ReactNode
 }
-export type { TActiveLinkProps, TMenuItem }
+// User
+type TCreateUserParams = {
+  clerkId: string,
+  username: string,
+  email: string,
+  name?: string,
+  avatar?: string,
+}
+export type { TActiveLinkProps, TMenuItem, TCreateUserParams }

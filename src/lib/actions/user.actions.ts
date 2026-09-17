@@ -1,13 +1,16 @@
 'use server';
 
-import User, { IUser } from "@/app/database/user.model";
+import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
+import { TCreateUserParams } from "@/types";
+import { log } from "util";
 
-export default async function createUser(params: IUser) {
+export default async function createUser(params: TCreateUserParams): Promise<TCreateUserParams | undefined> {
   try {
 
     connectMongo();
-    const newUser = await User.create(params);
+    const newUser: TCreateUserParams = await User.create(params);
+    console.log("User created successfully:", newUser);
     return newUser;
   } catch (error) {
     console.error("Error creating user:", error);

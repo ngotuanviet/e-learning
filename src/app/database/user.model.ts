@@ -19,7 +19,7 @@ const userSchema = new Schema<IUser>({
   email: { type: String, required: true, unique: true },
   avatar: { type: String },
   courses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
-  status: { type: String, enum: Object.values(EUserStatus), default: EUserStatus.UNACTIVE },
+  status: { type: String, enum: Object.values(EUserStatus), default: EUserStatus.ACTIVE },
   role: { type: String, enum: Object.values(EUserRole), default: EUserRole.USER },
   createdAt: { type: Date, default: Date.now },
 });
