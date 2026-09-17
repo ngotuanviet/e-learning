@@ -1,3 +1,4 @@
+import createUser from "@/lib/actions/user.actions";
 import { WebhookEvent } from "@clerk/nextjs/server";
 import { Webhook } from "svix";
 
@@ -9,6 +10,9 @@ export async function POST(req: Request) {
   const svix_signature = req.headers.get("svix-signature") ?? "";
   if (!webhookSecret) {
     return new Response("Missing webhook secret", { status: 500 });
+  }
+  if (!svix_id || !svix_timestamp || !svix_signature) {
+    return new Response("Missing required headers", { status: 400 });
   }
   const payload = await req.json();
   const body = JSON.stringify(payload);
@@ -30,7 +34,14 @@ export async function POST(req: Request) {
     const userData = msg.data;
     console.log("User created:", userData);
     // Handle the user.created event here
-
+    const { id, username, email_addresses, image_url } = msg.data;
+    const user = await createUser({
+      clerkId: id,
+      username: username!,
+      name: username!,
+      email: email_addresses[0].email_address,
+      avatar: image_url,
+    })
     console.log("🚀 ~ POST ~  msg.data;:", msg.data);
   }
 
