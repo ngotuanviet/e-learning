@@ -2,6 +2,7 @@
 import ActiveLink from '@/components/common/ActiveLink'
 import { menuItemData } from '@/constants'
 import { TMenuItem } from '@/types'
+import { UserButton } from '@clerk/nextjs'
 
 import Link from 'next/link'
 
@@ -13,7 +14,7 @@ const MenuItem = ({ name, url, icon }: TMenuItem) => {
 }
 const Sidebar = () => {
   return (
-    <div className='p-5 border-r border-r-gray-200 h-screen bg-white '>
+    <div className='p-5 border-r border-r-gray-200 h-screen bg-white flex flex-col '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
         <span className="text-primary font-bold">U</span>
         cademy</Link>
@@ -25,6 +26,9 @@ const Sidebar = () => {
           ))
         }
       </ul>
+      <div className='flex justify-end mt-auto'>
+        <UserButton />
+      </div>
     </div>
   )
 }

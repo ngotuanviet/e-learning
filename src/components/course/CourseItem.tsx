@@ -24,7 +24,7 @@ const CourseItem = () => {
         <Image loading="eager" src={"https://images.unsplash.com/photo-1773332585771-5c9c5fa642d1?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxfHx8ZW58MHx8fHx8"} width={300} height={200} sizes='@media (min-width: 640px) 300px, 100vw' className='w-full h-full object-cover rounded-lg' alt='ảnh' />
         <span className='absolute bg-red-500 inline-block px-3 py-1 rounded-full top-3 right-3 z-10 text-white font-medium bg-green-500'>New</span>
       </Link>
-      <div className="py-4">
+      <div className="pt-4">
         <h3 className='font-bold text-lg mb-3'>Khoá học NextJS Pro - Xây dựng E-learning System</h3>
         <div className="flex items-center  gap-3 mb-5 text-xs text-gray-500">
           {
