@@ -8,4 +8,18 @@ enum EUserRole {
   USER = "USER",
   EXPERT = "EXPERT",
 }
-export { EUserStatus, EUserRole };
+enum ECourseStatus {
+  APPROVED = "APPROVED",
+  PENDING = "PENDING",
+  REJECTED = "REJECTED",
+}
+enum ECourseLevel {
+  BEGINNER = "BEGINNER",
+  INTERMEDIATE = "INTERMEDIATE",
+  ADVANCED = "ADVANCED",
+}
+enum ELectureType {
+  VIDEO = "VIDEO",
+  TEXT = "TEXT",
+}
+export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType };

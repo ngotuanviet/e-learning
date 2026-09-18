@@ -14,5 +14,6 @@ type TCreateUserParams = {
   email: string,
   name?: string,
   avatar?: string,
+  role?: string,
 }
 export type { TActiveLinkProps, TMenuItem, TCreateUserParams }

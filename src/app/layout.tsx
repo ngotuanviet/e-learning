@@ -16,24 +16,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <ThemeProvider attribute="class"
-      defaultTheme="system"
-      enableSystem
-
-      disableTransitionOnChange >
-      <ClerkProvider>
-        <html
-          lang="en"
-          suppressHydrationWarning className={cn("font-sans", geist.variable)}
-
-        >
-          <body className={`${manrope.className}  font-primary`} >
+    <ClerkProvider>
+      <html
+        lang="en"
+        suppressHydrationWarning
+        className={cn("font-sans", geist.variable)}
+      >
+        <body className={`${manrope.className} font-primary`}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
             {children}
-          </body>
-        </html>
-      </ClerkProvider>
-    </ThemeProvider>
-
-
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

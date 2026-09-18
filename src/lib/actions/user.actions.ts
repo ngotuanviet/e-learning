@@ -16,3 +16,18 @@ export default async function createUser(params: TCreateUserParams): Promise<TCr
     throw new Error("Failed to create user");
   }
 }
+export async function getUserById(id: string): Promise<TCreateUserParams | undefined> {
+  try {
+    await connectMongo();
+    const user = await User.findOne({
+      clerkId: id,
+    }).exec();
+    if (!user) {
+      return undefined;
+    }
+    return user;
+  } catch (error) {
+    console.error("Error fetching user by ID:", error);
+    throw new Error("Failed to fetch user by ID");
+  }
+}

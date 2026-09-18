@@ -33,7 +33,7 @@ const Sidebar = () => {
         <ModeToggle />
         {!userId ?
           <Link href={"/sign-in"} className='size-10 rounded-lg bg-primary flex  text-white items-center justify-center p-1'>
-            <IconUsers />
+            <IconUsers className='size-5' />
           </Link> : <UserButton />
         }
 
