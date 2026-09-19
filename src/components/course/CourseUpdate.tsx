@@ -1,0 +1,393 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import slugify from 'slugify'
+import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+
+import { toast } from "react-toastify"
+import { useRouter } from "next/navigation"
+import { TUpdateCourseParams } from "@/types"
+import { Textarea } from "@/components/ui/textarea"
+import { ECourseLevel, ECourseStatus } from "@/types/enums"
+import { ICourse } from "@/app/database/course.model"
+import { updateCourse } from "@/lib/actions/course.actions"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { courseLevel, courseStatus } from "@/constants"
+
+const formSchema = z.object({
+  title: z.string().min(10, {
+    message: "Tên khoá học phải có ít nhất 10 ký tự",
+  }),
+  slug: z.string().optional(),
+  price: z.number().int().positive().optional(),
+  sale_price: z.number().int().positive().optional(),
+  intro_url: z.string().optional(),
+  description: z.string().optional(),
+  image: z.string().optional(),
+  status: z.enum(Object.values(ECourseStatus)).optional(),
+  level: z.enum(Object.values(ECourseLevel)).optional(),
+  info: z.object({
+    requirements: z.array(z.string()).optional(),
+    benefits: z.array(z.string()).optional(),
+    qa: z.array(z.object({
+      question: z.string(),
+      answer: z.string()
+    })).optional()
+  }).optional(),
+  views: z.number().int().optional()
+})
+const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefined }) => {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  console.log(course);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: course?.title,
+      slug: course?.slug,
+      price: course?.price,
+      sale_price: course?.sale_price,
+      intro_url: course?.intro_url,
+      description: course?.description,
+      image: course?.image,
+      status: course?.status,
+      level: course?.level,
+      views: course?.views
+    },
+
+  })
+
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+
+    setIsSubmitting(true)
+
+
+    try {
+      const res = await updateCourse({
+        slug: slug,
+        updateData: { ...values }
+      })
+      if (!res.success) {
+        toast.error(res.message)
+      }
+
+      if (values.slug) {
+        router.replace(`/manage/course/update?slug=${values.slug}`)
+      }
+      toast.success(res.message)
+    } catch (error) {
+      console.log(error);
+
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="mt-8">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} autoComplete="off" className="flex flex-col gap-y-2">
+          <div className="grid grid-cols-2 md:grid-cols-2 gap-8 items-start">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tên khoá học *</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="VD: Khoá học NextJS Pro"
+
+                      {...field}
+                      onChange={(e) => {
+                        field.onChange(e)
+                        form.setValue('slug', slugify(e.target.value, { lower: true, locale: 'vi' }))
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="slug"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Đường dẫn khoá học </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="khoa-hoc-nextjs-pro"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Giá gốc</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="300.000"
+                      type="number"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="sale_price"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Khuyến mãi</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="290.000"
+                      type="number"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mô tả</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Nhập thông tin khoá học"
+                      className="h-[200px]"
+                      {...field}
+                      onChange={(e) => {
+                        field.onChange(e)
+
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="image"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Ảnh</FormLabel>
+                  <FormControl>
+                    <div className="h-20 bg-gray-200 rounded-lg  h-[200px]"></div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="intro_url"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Youtube URL</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="https://youtube.com"
+
+                      {...field}
+                      onChange={(e) => {
+                        field.onChange(e)
+
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="views"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lượt xem</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Trạng thái</FormLabel>
+                  <FormControl>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      value={field.value}
+                      items={courseStatus.map((item) => ({
+                        value: item.value,
+                        label: item.title,
+                      }))}
+                    >
+                      <SelectTrigger className="w-full !h-12 rounded-md px-3 border border-gray-200 dark:border-gray-200/10 bg-white dark:bg-grayDarker">
+                        <SelectValue placeholder="Chọn trạng thái" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-grayDarker border border-gray-200 dark:border-gray-200/10">
+                        {courseStatus.map((status) => (
+                          <SelectItem
+                            key={status.value}
+                            value={status.value}
+                            className="cursor-pointer"
+                          >
+                            {status.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="level"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Trình độ</FormLabel>
+                  <FormControl>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      value={field.value}
+                      items={courseLevel.map((item) => ({
+                        value: item.value,
+                        label: item.title,
+                      }))}
+                    >
+                      <SelectTrigger className="w-full !h-12 rounded-md px-3 border border-gray-200 dark:border-gray-200/10 bg-white dark:bg-grayDarker">
+                        <SelectValue placeholder="Chọn trình độ" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-grayDarker border border-gray-200 dark:border-gray-200/10">
+                        {courseLevel.map((level) => (
+                          <SelectItem
+                            key={level.value}
+                            value={level.value}
+                            className="cursor-pointer"
+                          >
+                            {level.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="info.requirements"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Yêu cầu</FormLabel>
+                  <FormControl>
+
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="info.benefits"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lợi ích</FormLabel>
+                  <FormControl>
+
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="info.qa"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Câu hỏi/Trả lời</FormLabel>
+                  <FormControl>
+
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <Button
+
+            type="submit"
+            size={'lg'}
+            variant={"primary"}
+            disabled={isSubmitting}
+            className="w-40 font-bold"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="rounded-full size-5 border-2 border-white border-t-transparent border-b-transparent animate-spin"></div>
+                <span>Đang gửi</span>
+              </>
+            ) : "Cập nhật khoá học"}
+          </Button>
+        </form>
+      </Form>
+    </div>
+  )
+}
+
+export default CourseUpdate

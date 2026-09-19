@@ -17,7 +17,7 @@ const MenuItem = ({ name, url, icon }: TMenuItem) => {
 const Sidebar = () => {
   const { userId } = useAuth()
   return (
-    <div className='p-5 border-r border-r-gray-200 h-screen dark:bg-grayDarker dark:border-r-gray-200/10 bg-white flex flex-col '>
+    <div className='hidden p-5 border-r border-r-gray-200 h-screen dark:bg-grayDarker dark:border-r-gray-200/10 bg-white lg:flex flex-col '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
         <span className="text-primary font-bold">U</span>
         cademy</Link>

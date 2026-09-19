@@ -1,0 +1,108 @@
+'use server';
+import Course, { ICourse } from "@/app/database/course.model";
+import { connectMongo } from "@/lib/mongoose";
+import { TCreateCourseParams, TUpdateCourseParams } from "@/types";
+import { revalidatePath } from "next/cache";
+export async function getCourseAll(): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+  try {
+    await connectMongo();
+    const course = await Course.find();
+
+    if (!course) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: [],
+      };
+    } return {
+      success: true,
+      course: [...course].map((c) => JSON.parse(JSON.stringify(c))),
+    };
+  } catch (error) {
+    console.error("Error fetching course by slug:", error);
+    return {
+      success: false,
+      message: "Failed to fetch course by slug",
+      course: [],
+    };
+  }
+}
+
+export async function createCourse(courseData: TCreateCourseParams): Promise<{ success: boolean; message?: string; course: TCreateCourseParams | undefined }> {
+  try {
+    await connectMongo();
+    const existingCourse = await Course.findOne({ slug: courseData.slug });
+    if (existingCourse) {
+      return {
+        success: false,
+        course: undefined,
+        message: "Khoá học đã tồn tại với slug này",
+      };
+    }
+    const newCourse = await Course.create(courseData);
+    return {
+      success: true,
+      course: JSON.parse(JSON.stringify(newCourse)),
+    };
+
+  } catch (error) {
+    console.error("Error creating course:", error);
+    return {
+      success: false,
+      message: "Failed to create course",
+      course: undefined,
+    };
+  }
+}
+export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourse | undefined }> {
+  try {
+    await connectMongo();
+    const course = await Course.findOne({ slug });
+
+    if (!course) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: undefined,
+      };
+    } return {
+      success: true,
+      course: JSON.parse(JSON.stringify(course)),
+    };
+  } catch (error) {
+    console.error("Error fetching course by slug:", error);
+    return {
+      success: false,
+      message: "Failed to fetch course by slug",
+      course: undefined,
+    };
+  }
+}
+export async function updateCourse(params: TUpdateCourseParams): Promise<{ success: boolean; message?: string; course: TUpdateCourseParams | undefined }> {
+
+  try {
+    await connectMongo();
+    console.log("🚀 ~ updateCourse ~ updateData:", params.updateData)
+    const updatedCourse = await Course.findOneAndUpdate({ slug: params.slug }, params.updateData, { returnDocument: 'after' });
+    if (!updatedCourse) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: undefined,
+      };
+    }
+    revalidatePath(`/`);
+    return {
+      success: true,
+      message: "Cập nhật khoá học thành công",
+      course: JSON.parse(JSON.stringify(updatedCourse)),
+    };
+  } catch (error) {
+    console.error("Error updating course:", error);
+    return {
+      success: false,
+      message: "Failed to update course",
+      course: undefined,
+    };
+  }
+}

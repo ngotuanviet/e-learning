@@ -47,7 +47,6 @@ function Button({
   size = "default",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  console.log("🚀 ~ Button ~ props:", props)
 
   return (
     <ButtonPrimitive

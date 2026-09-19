@@ -6,6 +6,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
+import { ToastContainer } from "react-toastify";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             disableTransitionOnChange
           >
             {children}
+            <ToastContainer autoClose={2000} hideProgressBar position="top-right" />
           </ThemeProvider>
+
         </body>
       </html>
     </ClerkProvider>

@@ -16,15 +16,22 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { createCourse } from "@/lib/actions/course.actions"
+import { toast } from "react-toastify"
+import { useRouter } from "next/navigation"
+
+import { IUser } from "@/app/database/user.model"
 
 const formSchema = z.object({
   title: z.string().min(10, {
     message: "Tên khoá học phải có ít nhất 10 ký tự",
   }),
-  slug: z.string().optional()
+  slug: z.string().optional(),
+
 })
 
-export function CourseAddNew() {
+export function CourseAddNew({ user }: { user: IUser }) {
+  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -39,25 +46,34 @@ export function CourseAddNew() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true)
     try {
+      //TODO: Gọi Server Action tạo khoá học tại đây
       const data = {
-        title: values.title,
-        slug: slugify(values.title, { lower: true, locale: 'vi' })
+        ...values,
+        author: user._id
       }
-      console.log(data)
-      // TODO: Gọi Server Action tạo khoá học tại đây
-      // const res = await createCourse(values)
-      // if (res?.slug) {
-      //   router.push(`/manage/course/update?slug=${res.slug}`)
-      // }
+
+
+      const res = await createCourse(data);
+      if (!res.success) {
+        toast.error(res.message)
+        return
+      }
+
+      toast.success('Tạo khoá học thành công!')
+      if (res?.course) {
+        router.push(`/manage/course/update?slug=${res.course.slug}`)
+      }
     } catch (error) {
       console.error("Error creating course:", error)
+      toast.error('Có lỗi xảy ra khi tạo khoá học!')
     } finally {
       setIsSubmitting(false)
+      form.reset()
     }
   }
 
   return (
-    <div className="mt-8 max-w-200">
+    <div className="mt-8 ">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} autoComplete="off" className="flex flex-col gap-y-2">
           <div className="grid grid-cols-2 md:grid-cols-2 gap-8 items-start">

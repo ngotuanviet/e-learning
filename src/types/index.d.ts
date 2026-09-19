@@ -1,14 +1,14 @@
-type TActiveLinkProps = {
+export type TActiveLinkProps = {
   url: string,
   children: React.ReactNode
 }
-type TMenuItem = {
+export type TMenuItem = {
   name: string,
   url: string,
   icon?: React.ReactNode
 }
 // User
-type TCreateUserParams = {
+export type TCreateUserParams = {
   clerkId: string,
   username: string,
   email: string,
@@ -16,4 +16,15 @@ type TCreateUserParams = {
   avatar?: string,
   role?: string,
 }
-export type { TActiveLinkProps, TMenuItem, TCreateUserParams }
+// Course
+export type TCreateCourseParams = {
+  title: string,
+  slug?: string,
+  author: string,
+}
+
+export type TUpdateCourseParams = {
+  slug: string,
+  // Partial sẽ biến thành ko bắt buộc, có thể update 1 số trường hoặc tất cả
+  updateData: Partial<ICourse>
+}
