@@ -1,4 +1,5 @@
 import { IconPlay, IconStudy, IconUsers } from '@/components/icon'
+import IconCheck from '@/components/icon/IconCheck'
 import { Button } from '@/components/ui/button'
 import { getCourseBySlug } from '@/lib/actions/course.actions'
 import Image from 'next/image'
@@ -8,11 +9,20 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
   const res = await getCourseBySlug(slug)
   if (!res.success) return null
+  const videoId = res.course?.intro_url.split("v=")[1];
   return (
-    <div className='grid lg:grid-cols-[2fr_1fr] gap-10 max-h-screen overflow-scroll'>
+    <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
       <div>
         <div className='relative aspect-video mb-5'>
-          <Image alt='' fill className=' w-full h-full rounded-lg object-cover' loading="eager" src={'https://images.unsplash.com/photo-1773332585771-5c9c5fa642d1?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxfHx8ZW58MHx8fHx8'} />
+          {
+            res.course?.info ?
+
+              <iframe className='w-full h-full rounded-lg' src={`https://www.youtube.com/embed/${videoId}`} title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ></iframe>
+
+              :
+              <Image alt='' fill className='  w-full h-full rounded-lg object-cover' loading="eager" src={'https://images.unsplash.com/photo-1773332585771-5c9c5fa642d1?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxfHx8ZW58MHx8fHx8'} />
+          }
+
         </div>
         <h1 className='font-bold text-3xl mb-5'>{res.course?.title}</h1>
 
@@ -24,7 +34,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
               100
             </BoxInfo>
             <BoxInfo title='Lượt xem '>
-              10000
+              {res.course?.views}
             </BoxInfo>
             <BoxInfo title='Trình độ '>
               Trung bình
@@ -35,11 +45,24 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
 
           </div>
         </BoxSection>
-        <BoxSection title='Yêu cầu' > <div className='mb-1 leading-normal'>{res.course?.info.requirements.map((item, i) => <div key={i}>{item}</div>)} </div>  </BoxSection>
-        <BoxSection title='Lợi ích' >  <div className='mb-1 leading-normal'>{res.course?.info.benefits.map((item, i) => <div key={i}>{item}</div>)} </div> </BoxSection>
-        <BoxSection title='Q/A' >   <div className='mb-1 leading-normal'>{res.course?.info.qa.map((item, i) => <div key={i}><div>{item.question}</div>
+        <BoxSection title='Yêu cầu' >
+
+          {res.course?.info.requirements.map((r, i) => (
+            <div className='mb-3 ml-3 flex items-center gap-2' key={i}>
+              <IconCheck className='size-5  ' />
+              {r}
+            </div>
+          ))}
+        </BoxSection>
+        <BoxSection title='Lợi ích' >  {res.course?.info.benefits.map((b, i) =>
+          <div className='mb-3 ml-3 flex items-center gap-2' key={i}>
+            <IconCheck className='size-5' />
+            {b}
+          </div>)}
+        </BoxSection>
+        <BoxSection title='Q/A' >   {res.course?.info.qa.map((item, i) => <div key={i}><div>{item.question}</div>
           <div>{item.answer}</div>
-        </div>)} </div> </BoxSection>
+        </div>)}  </BoxSection>
 
       </div>
       <div>
