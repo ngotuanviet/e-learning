@@ -1,7 +1,7 @@
 import { ELectureType } from "@/types/enums";
-import { model, models, ObjectId, Schema } from "mongoose";
+import { Document, model, models, Schema } from "mongoose";
 
-export interface ILesson extends Document<ObjectId, any, any, Record<string, any>, {}> {
+export interface ILesson extends Document<string> {
   _id: string,
   title: string,
   slug: string,

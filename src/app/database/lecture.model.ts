@@ -1,6 +1,6 @@
-import { Document, model, models, ObjectId, Schema } from "mongoose";
+import { Document, model, models, Schema } from "mongoose";
 
-export interface ILecture extends Document<ObjectId, any, any, Record<string, any>, {}> {
+export interface ILecture extends Document<string> {
   _id: string,
   title: string,
   lessons: Schema.Types.ObjectId[],
