@@ -1,7 +1,7 @@
 import { ECourseLevel, ECourseStatus } from "@/types/enums";
-import { Document, model, models, Schema } from "mongoose";
+import { Document, model, models, ObjectId, Schema } from "mongoose";
 
-export interface ICourse extends Document {
+export interface ICourse extends Document<ObjectId, any, any, Record<string, any>> {
   _id: string,
   title: string,
   description: string,

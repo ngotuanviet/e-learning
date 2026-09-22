@@ -20,7 +20,7 @@ const Sidebar = () => {
     <div className='hidden p-5 border-r border-r-gray-200 h-screen dark:bg-grayDarker dark:border-r-gray-200/10 bg-white lg:flex flex-col '>
       <Link href={'/'} className="font-bold text-3xl inline-block mb-5">
         <span className="text-primary font-bold">U</span>
-        cademy</Link>
+        cademy</Link >
       <ul className='flex flex-col gap-2'>
 
         {
@@ -40,7 +40,7 @@ const Sidebar = () => {
 
       </div>
 
-    </div>
+    </div >
   )
 }
 

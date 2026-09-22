@@ -71,3 +71,8 @@ export const courseLevel: {
       value: ECourseLevel.ADVANCED,
     },
   ];
+export const courseLevelTitle: Record<ECourseLevel, string> = {
+  [ECourseLevel.BEGINNER]: "Dễ",
+  [ECourseLevel.INTERMEDIATE]: "Trung bình",
+  [ECourseLevel.ADVANCED]: "Khó"
+}

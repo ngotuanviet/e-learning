@@ -32,6 +32,9 @@ import {
 } from "@/components/ui/select"
 import { courseLevel, courseStatus } from "@/constants"
 import IconAdd from "@/components/icon/IconAdd"
+import { UploadButton } from "@/utils/uploadthing";
+import Image from "next/image"
+
 
 const formSchema = z.object({
   title: z.string().min(10, {
@@ -108,6 +111,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
       setIsSubmitting(false)
     }
   }
+  const watchImage = form.watch('image');
 
   return (
     <div className="mt-8">
@@ -214,9 +218,54 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
               name="image"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Ảnh</FormLabel>
+                  <FormLabel htmlFor="img">Ảnh</FormLabel>
                   <FormControl>
-                    <div className="h-20 bg-gray-200 rounded-lg  h-[200px]"></div>
+
+
+                    <div className="h-[200px] bg-white rounded-md border border-gray-200 flex items-center justify-center relative overflow-hidden">
+                      {watchImage ? (
+                        <>
+                          <Image
+                            fill
+                            src={watchImage}
+                            alt="Course thumbnail"
+                            className="w-full h-full object-cover rounded-md"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => form.setValue("image", "")}
+                            className="absolute top-2 right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors z-10"
+                            title="Xóa ảnh"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="size-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M18 6 6 18" />
+                              <path d="m6 6 12 12" />
+                            </svg>
+                          </button>
+                        </>
+                      ) : (
+                        <UploadButton
+                          className="bg-primary"
+                          endpoint="imageUploader"
+                          onClientUploadComplete={(res) => {
+                            form.setValue("image", res[0].ufsUrl);
+                            toast.success("Upload ảnh thành công!");
+                          }}
+                          onUploadError={(error: Error) => {
+                            toast.error(`Lỗi upload: ${error.message}`);
+                          }}
+                        />
+                      )}
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -277,7 +326,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
                         label: item.title,
                       }))}
                     >
-                      <SelectTrigger className="w-full !h-12 rounded-md px-3 border border-gray-200 dark:border-gray-200/10 bg-white dark:bg-grayDarker">
+                      <SelectTrigger className="w-full h-12! rounded-md px-3 border border-gray-200 dark:border-gray-200/10 bg-white dark:bg-grayDarker">
                         <SelectValue placeholder="Chọn trạng thái" />
                       </SelectTrigger>
                       <SelectContent className="bg-white dark:bg-grayDarker border border-gray-200 dark:border-gray-200/10">
@@ -342,6 +391,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
                     <span>Yêu cầu</span>
                     <button
                       type="button"
+
                       className="text-primary"
                       onClick={() => {
                         setCourseInfo((draft) => {
@@ -358,6 +408,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
                       {courseInfo?.requirements?.map((r, i) => (
                         <Input
                           key={i}
+
                           placeholder={`Yêu cầu số ${i + 1}`}
                           value={r}
                           onChange={(e) => {
@@ -376,7 +427,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
             <FormField
               control={form.control}
               name="info.benefits"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel className="flex items-center justify-between gap-5">
                     <span>Lợi ích</span>
@@ -416,22 +467,19 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
             <FormField
               control={form.control}
               name="info.qa"
-              render={({ field }) => (
+              render={() => (
                 <FormItem className="col-start-1 col-end-3">
-                  <FormLabel className="justify-between">Câu hỏi/Trả lời
-
+                  <FormLabel className="flex items-center justify-between gap-5">
+                    <span>Câu hỏi/Trả lời</span>
                     <button
                       type="button"
-                      className="text-primary "
+                      className="text-primary"
                       onClick={() => {
                         setCourseInfo((draft) => {
-                          draft.qa = draft.qa || [{
-                            question: "",
-                            answer: ""
-                          }];
+                          draft.qa = draft.qa || [];
                           draft.qa.push({
                             question: "",
-                            answer: ""
+                            answer: "",
                           });
                         });
                       }}
@@ -441,44 +489,30 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
                   </FormLabel>
 
                   <FormControl>
-                    <FormItem>
-                      <FormLabel className="flex items-center justify-between gap-5">
-
-
-                      </FormLabel>
-                      <FormControl>
-                        <div className="flex flex-col gap-y-3">
-                          {courseInfo?.qa?.map((qa, i) => (
-                            <div className=" grid grid-cols-2 gap-5 " key={i}>
-
-                              <Input
-                                key={i}
-                                placeholder={`Câu hỏi số ${i + 1}`}
-                                value={qa.question}
-                                onChange={(e) => {
-                                  setCourseInfo((draft) => {
-                                    draft.qa[i].question = e.target.value;
-                                  });
-                                }}
-                              />
-                              <Input
-                                key={i}
-                                placeholder={`Trả lời số ${i + 1}`}
-                                value={qa.answer}
-                                onChange={(e) => {
-                                  setCourseInfo((draft) => {
-                                    draft.qa[i].answer = e.target.value;
-                                  });
-                                }}
-                              />
-
-                            </div>
-
-                          ))}
+                    <div className="flex flex-col gap-y-3">
+                      {courseInfo?.qa?.map((qa, i) => (
+                        <div className="grid grid-cols-2 gap-5" key={i}>
+                          <Input
+                            placeholder={`Câu hỏi số ${i + 1}`}
+                            value={qa.question}
+                            onChange={(e) => {
+                              setCourseInfo((draft) => {
+                                draft.qa[i].question = e.target.value;
+                              });
+                            }}
+                          />
+                          <Input
+                            placeholder={`Trả lời số ${i + 1}`}
+                            value={qa.answer}
+                            onChange={(e) => {
+                              setCourseInfo((draft) => {
+                                draft.qa[i].answer = e.target.value;
+                              });
+                            }}
+                          />
                         </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                      ))}
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

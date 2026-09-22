@@ -1,7 +1,10 @@
+import PageNotFound from '@/app/not-found'
 import { IconPlay, IconStudy, IconUsers } from '@/components/icon'
 import IconCheck from '@/components/icon/IconCheck'
 import { Button } from '@/components/ui/button'
+import { courseLevelTitle } from '@/constants'
 import { getCourseBySlug } from '@/lib/actions/course.actions'
+import { ECourseStatus } from '@/types/enums'
 import Image from 'next/image'
 
 
@@ -9,6 +12,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
   const res = await getCourseBySlug(slug)
   if (!res.success) return null
+  if (res.course?.status !== ECourseStatus.APPROVED) return <PageNotFound />
   const videoId = res.course?.intro_url.split("v=")[1];
   return (
     <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
@@ -20,7 +24,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
               <iframe className='w-full h-full rounded-lg' src={`https://www.youtube.com/embed/${videoId}`} title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ></iframe>
 
               :
-              <Image alt='' fill className='  w-full h-full rounded-lg object-cover' loading="eager" src={'https://images.unsplash.com/photo-1773332585771-5c9c5fa642d1?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDF8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwxfHx8ZW58MHx8fHx8'} />
+              <Image alt='' fill className='  w-full h-full rounded-lg object-cover' loading="eager" src={res.course?.image || ''} />
           }
 
         </div>
@@ -37,7 +41,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
               {res.course?.views}
             </BoxInfo>
             <BoxInfo title='Trình độ '>
-              Trung bình
+              {courseLevelTitle[res.course?.level]}
             </BoxInfo>
             <BoxInfo title='Thời lượng '>
               100h45p
