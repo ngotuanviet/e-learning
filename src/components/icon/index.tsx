@@ -9,6 +9,10 @@ export { default as IconEye } from './IconEye'
 export { default as IconClock } from './IconClock'
 export { default as ĨconAdd } from './IconAdd'
 export { default as IConCheck } from './IconCheck'
+export { default as IconEdit } from './IconEdit'
+export { default as IconDelete } from './IconDelete'
+
+
 
 
 

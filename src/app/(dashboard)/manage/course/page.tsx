@@ -1,8 +1,12 @@
+import CourseManage from '@/components/course/CourseManage'
+import { getCourseAll } from '@/lib/actions/course.actions'
 import React from 'react'
 
-const PageCourse = () => {
+const PageCourse = async () => {
+  const res = await getCourseAll()
+  if (!res.success) return null
   return (
-    <div>PageCourse</div>
+    <CourseManage course={res.course || []} />
   )
 }
 

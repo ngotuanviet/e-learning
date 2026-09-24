@@ -82,7 +82,6 @@ export async function updateCourse(params: TUpdateCourseParams): Promise<{ succe
 
   try {
     await connectMongo();
-    console.log("🚀 ~ updateCourse ~ updateData:", params.updateData)
     const updatedCourse = await Course.findOneAndUpdate({ slug: params.slug }, params.updateData, { returnDocument: 'after' });
     if (!updatedCourse) {
       return {
@@ -95,6 +94,36 @@ export async function updateCourse(params: TUpdateCourseParams): Promise<{ succe
     return {
       success: true,
       message: "Cập nhật khoá học thành công",
+      course: JSON.parse(JSON.stringify(updatedCourse)),
+    };
+  } catch (error) {
+    console.error("Error updating course:", error);
+    return {
+      success: false,
+      message: "Failed to update course",
+      course: undefined,
+    };
+  }
+}
+export async function deleteCourse(params: TUpdateCourseParams): Promise<{ success: boolean; message?: string; course: TUpdateCourseParams | undefined }> {
+
+  try {
+    await connectMongo();
+
+    const updatedCourse = await Course.findOneAndUpdate({ slug: params.slug }, params.updateData, { returnDocument: 'after' });
+
+
+    if (!updatedCourse) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: undefined,
+      };
+    }
+    revalidatePath(params.path || `/`);
+    return {
+      success: true,
+      message: "Xoá khoá học thành công",
       course: JSON.parse(JSON.stringify(updatedCourse)),
     };
   } catch (error) {

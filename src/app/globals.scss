@@ -1,10 +1,11 @@
 @import "tailwindcss";
 @import "uploadthing/tw/v4";
+
 @source "../node_modules/@uploadthing/react/dist"; /** <-- depends on your project structure */
 @custom-variant dark (&:where(.dark, .dark *));
 @layer base {
   body {
-    @apply bg-gray-200 dark:bg-grayDarkest dark:text-gray-100;
+    @apply bg-gray-200 dark:bg-grayDarkest dark:text-gray-100 antialiased;
   }
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
@@ -23,7 +24,7 @@
 @theme {
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
-
+  --breakpoint-3xl: "1600px";
   @keyframes accordion-down {
     from {
       height: 0;
@@ -53,6 +54,50 @@
   @keyframes dash {
     to {
       stroke-dashoffset: 0;
+    }
+  }
+}
+@layer utilities {
+  .bgDarkMode {
+    @apply dark:bg-grayDarker bg-white;
+  }
+  .borderDarkMode {
+    @apply border-gray-200 dark:border-gray-200/10;
+  }
+  .flexCenter {
+    @apply flex items-center justify-center;
+  }
+}
+@media screen and (max-width: 1023.98px) {
+  .course-slider {
+    justify-content: flex-start;
+    grid-auto-columns: 300px;
+    grid-auto-flow: column;
+    overflow: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-snap-stop: always;
+    -ms-touch-action: manipulation;
+    touch-action: manipulation;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding: 1rem;
+    grid-template-columns: unset;
+  }
+  .course-slider::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+  .course-slider > * {
+    scroll-snap-align: start;
+  }
+}
+.table-responsive {
+  @media screen and (max-width: 1023.98px) {
+    th,
+    td {
+      &:not(:first-child) {
+        padding-left: 100px;
+      }
     }
   }
 }

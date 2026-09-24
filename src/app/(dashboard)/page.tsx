@@ -1,7 +1,7 @@
 import { ICourse } from '@/app/database/course.model';
 import CourseGrid from '@/components/common/CourseGrid'
 import CourseItem from '@/components/course/CourseItem'
-import Heading from '@/components/typography/Heading'
+import Heading from '@/components/common/Heading'
 import { getCourseAll } from '@/lib/actions/course.actions';
 
 const page = async () => {

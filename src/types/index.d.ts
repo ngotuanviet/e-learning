@@ -6,6 +6,7 @@ export type TMenuItem = {
   name: string,
   url: string,
   icon?: React.ReactNode
+  onlyIcon?: boolean
 }
 // User
 export type TCreateUserParams = {
@@ -26,5 +27,6 @@ export type TCreateCourseParams = {
 export type TUpdateCourseParams = {
   slug: string,
   // Partial sẽ biến thành ko bắt buộc, có thể update 1 số trường hoặc tất cả
-  updateData: Partial<ICourse>
+  updateData: Partial<ICourse>,
+  path?: string
 }

@@ -100,7 +100,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
         toast.error(res.message)
       }
 
-      if (values.slug) {
+      if (values.slug !== course?.slug) {
         router.replace(`/manage/course/update?slug=${values.slug}`)
       }
       toast.success(res.message)
@@ -222,7 +222,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefi
                   <FormControl>
 
 
-                    <div className="h-[200px] bg-white rounded-md border border-gray-200 flex items-center justify-center relative overflow-hidden">
+                    <div className="h-50 bg-white rounded-md border border-gray-200 flex items-center justify-center relative overflow-hidden">
                       {watchImage ? (
                         <>
                           <Image

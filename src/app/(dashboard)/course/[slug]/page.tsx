@@ -6,7 +6,12 @@ import { courseLevelTitle } from '@/constants'
 import { getCourseBySlug } from '@/lib/actions/course.actions'
 import { ECourseStatus } from '@/types/enums'
 import Image from 'next/image'
-
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
@@ -38,7 +43,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
               100
             </BoxInfo>
             <BoxInfo title='Lượt xem '>
-              {res.course?.views}
+              {res.course?.views.toLocaleString()}
             </BoxInfo>
             <BoxInfo title='Trình độ '>
               {courseLevelTitle[res.course?.level]}
@@ -64,9 +69,20 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
             {b}
           </div>)}
         </BoxSection>
-        <BoxSection title='Q/A' >   {res.course?.info.qa.map((item, i) => <div key={i}><div>{item.question}</div>
-          <div>{item.answer}</div>
-        </div>)}  </BoxSection>
+        <BoxSection title='Q/A' >
+
+          {res.course?.info.qa.map((item, i) => (
+            <Accordion key={i} >
+              <AccordionItem value={item.question} >
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          ))}
+
+        </BoxSection>
 
       </div>
       <div>
