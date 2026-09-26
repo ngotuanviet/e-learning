@@ -1,7 +1,8 @@
 'use server';
 import Course, { ICourse } from "@/app/database/course.model";
+import Lecture from "@/app/database/lecture.model";
 import { connectMongo } from "@/lib/mongoose";
-import { TCreateCourseParams, TUpdateCourseParams } from "@/types";
+import { ICourseUpdateParams, IUpdateLectureParams, TCreateCourseParams, TUpdateCourseParams } from "@/types";
 import { revalidatePath } from "next/cache";
 export async function getCourseAll(): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
   try {
@@ -54,10 +55,17 @@ export async function createCourse(courseData: TCreateCourseParams): Promise<{ s
     };
   }
 }
-export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourse | undefined }> {
+export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourseUpdateParams | undefined }> {
   try {
     await connectMongo();
-    const course = await Course.findOne({ slug });
+    const course = await Course.findOne({ slug }).populate({
+      path: "lectures",
+      model: Lecture,
+      select: "_id title order ",
+      match: {
+        _destroy: false
+      }
+    });
 
     if (!course) {
       return {

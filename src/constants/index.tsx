@@ -85,7 +85,7 @@ export const courseLevelTitle: Record<ECourseLevel, string> = {
   [ECourseLevel.ADVANCED]: "Khó"
 }
 export const commonClassNames = {
-  status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap',
+  status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
   level: 'border border-current rounded-md font-medium px-3 py-1 text-sm',
   action: 'size-10 rounded-md border border-gray-200 flex items-center justify-center p-2 text-gray-500 bg-green-100 hover:bg-white dark:border-gray-200/15 dark:bg-transparent borderDarkMode dark:hover:bg-gray-500/15  cursor-pointer',
   paginationButton: 'size-10 rounded-md borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary transition-all hover:text-primary'

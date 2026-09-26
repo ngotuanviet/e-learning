@@ -6,18 +6,22 @@ import { courseLevelTitle } from '@/constants'
 import { getCourseBySlug } from '@/lib/actions/course.actions'
 import { ECourseStatus } from '@/types/enums'
 import Image from 'next/image'
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { cn } from 'cn'
+import { ILecture } from '@/app/database/lecture.model'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
   const res = await getCourseBySlug(slug)
   if (!res.success) return null
   if (res.course?.status !== ECourseStatus.APPROVED) return <PageNotFound />
+  const lectures = res.course.lectures
   const videoId = res.course?.intro_url.split("v=")[1];
   return (
     <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
@@ -54,6 +58,34 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
 
           </div>
         </BoxSection>
+        <BoxSection title='Nội dung khoá học' >
+          <div className="flex flex-col gap-y-3">
+
+            {
+              lectures?.map((lecture: ILecture) => (
+                <Accordion key={lecture._id} >
+                  <AccordionItem value={lecture._id} className={'mb-2'}>
+                    <AccordionTrigger>
+                      <div className={cn("flex items-center gap-3 justify-between w-full pr-5")}>
+
+                        <div className="font-bold text-lg">{lecture.title}</div>
+
+
+                      </div>
+
+                    </AccordionTrigger>
+                    <AccordionContent>
+
+                    </AccordionContent>
+                  </AccordionItem>
+
+                </Accordion>
+              ))
+            }
+
+          </div>
+
+        </BoxSection>
         <BoxSection title='Yêu cầu' >
 
           {res.course?.info.requirements.map((r, i) => (
@@ -89,10 +121,10 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
         <div className="bg-white dark:bg-grayDarker rounded-lg p-5">
           <div className="flex items-center gap-2 mb-3">
             <strong className="text-primary text-xl font-bold">
-              {res.course?.sale_price}
+              {res.course?.sale_price.toLocaleString()}đ
             </strong>
             <span className="text-gray-400 line-through text-sm">
-              {res.course?.price}
+              {res.course?.price.toLocaleString()}đ
             </span>
             <span className="ml-auto inline-block py-1 px-3 rounded-lg bg-primary/10 text-primary font-semibold  text-sm">{Math.floor(((res.course?.price ?? 0) / (res.course?.sale_price ?? 0)) * 100) || 0} %</span>
           </div>

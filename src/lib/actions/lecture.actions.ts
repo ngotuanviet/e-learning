@@ -1,0 +1,59 @@
+
+"use server"
+
+import Course from "@/app/database/course.model"
+import Lecture from "@/app/database/lecture.model"
+import { connectMongo } from "@/lib/mongoose"
+import { IUpdateLectureParams, TCreateLectureParams } from "@/types"
+import { revalidatePath } from "next/cache"
+
+export async function createLecture(params: TCreateLectureParams) {
+  try {
+    connectMongo()
+    const findCourse = await Course.findById(params.course)
+    if (!findCourse) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: [],
+      };
+    }
+    const newLecture = await Lecture.create(params)
+    findCourse.lectures.push(newLecture._id)
+    findCourse.save()
+    revalidatePath(params.path || '/')
+    return {
+      success: true,
+      message: "Thêm chương thành công"
+    }
+  } catch (error) {
+    console.error(error);
+
+  }
+}
+export async function updateLecture({ lectureId, path, updateData }: IUpdateLectureParams): Promise<{ success: boolean; message?: string; }> {
+  try {
+    connectMongo()
+    const updateLecture = await Lecture.findByIdAndUpdate(lectureId, updateData, {
+      returnDocument: 'after'
+    })
+    if (!updateLecture) {
+      return {
+        success: false,
+        message: "Cập nhật không thành công"
+      }
+    }
+    revalidatePath(path || '/')
+    return {
+      success: true,
+      message: "Cập nhật chương thành công"
+    }
+  } catch (error) {
+    console.error(error);
+    return {
+      success: false,
+      message: "Failed to delete lecture",
+    };
+  }
+
+}

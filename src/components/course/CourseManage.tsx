@@ -11,7 +11,7 @@ import Heading from '@/components/common/Heading'
 import Image from 'next/image'
 import { commonClassNames, courseLevel, courseStatus } from '@/constants'
 import { cn } from 'cn'
-import { IconDelete, IconEdit, IconEye, IconStudy } from '@/components/icon'
+import { IconAdd, IconArrowLeft, IconArrowRight, IconDelete, IconEdit, IconEye, IconStudy } from '@/components/icon'
 import Link from 'next/link'
 import { ICourse } from "@/app/database/course.model"
 import Swal from 'sweetalert2'
@@ -78,9 +78,8 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
   }
   return (
     <>
-      <Link className="size-10 rounded-full bg-primary flexCenter text-white fixed right-5 bottom-5 animate-bounce " href={'/manage/course/new'}><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-      </svg>
+      <Link className="size-10 rounded-full bg-primary flexCenter text-white fixed right-5 bottom-5 animate-bounce " href={'/manage/course/new'}>
+        <IconAdd className="size-6" />
       </Link>
       <div className="flex flex-col lg:flex-row lg:items-center  gap-5 justify-between mb-10">
         <Heading className='mb-10'>Quản lý khoá học </Heading>
@@ -138,9 +137,9 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
                   </TableCell>
                   <TableCell className="" >
                     <div className="flex  gap-3">
-                      <button className={cn(commonClassNames.action)}>
+                      <Link href={`/manage/course/update-content?slug=${c.slug}`} className={cn(commonClassNames.action)}>
                         <IconStudy className='size-5' />
-                      </button>
+                      </Link>
                       <Link href={`/course/${c.slug}`} target='_blank' className={cn(commonClassNames.action)}>
                         <IconEye className='size-5' />
                       </Link>
@@ -167,17 +166,10 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
       </Table>
       <div className="flex justify-end gap-3 mt-5">
         <button className={commonClassNames.paginationButton}>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-          </svg>
-
+          <IconArrowLeft className="size-6" />
         </button>
         <button className={commonClassNames.paginationButton}>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-
-
+          <IconArrowRight className="size-6" />
         </button>
       </div>
     </>
