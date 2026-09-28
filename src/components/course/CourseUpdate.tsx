@@ -21,7 +21,7 @@ import { useRouter } from "next/navigation"
 import { useImmer } from "use-immer"
 import { Textarea } from "@/components/ui/textarea"
 import { ECourseLevel, ECourseStatus } from "@/types/enums"
-import { ICourse } from "@/app/database/course.model"
+import { ICourseUpdateParams } from "@/types"
 import { updateCourse } from "@/lib/actions/course.actions"
 import {
   Select,
@@ -58,7 +58,7 @@ const formSchema = z.object({
   }).optional(),
   views: z.number().int().optional()
 })
-const CourseUpdate = ({ slug, course }: { slug: string, course: ICourse | undefined }) => {
+const CourseUpdate = ({ slug, course }: { slug: string, course: ICourseUpdateParams | undefined }) => {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [courseInfo, setCourseInfo] = useImmer({

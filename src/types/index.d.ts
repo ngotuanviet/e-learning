@@ -1,6 +1,6 @@
 import { ICourse } from '@/app/database/course.model';
-import { ICourse } from '@/app/database/course.model';
-import { TCreateCourseParams } from '@/types';
+import { ILecture } from '@/app/database/lecture.model';
+import { ILesson } from '@/app/database/lesson.model';
 export type TActiveLinkProps = {
   url: string,
   children: React.ReactNode
@@ -32,10 +32,13 @@ export type TUpdateCourseParams = {
   updateData: Partial<ICourse>,
   path?: string
 }
+export interface ICourseUpdateLecture extends Omit<ILecture, "lessons"> {
+  lessons: ILesson[];
+}
 export interface ICourseUpdateParams extends Omit<ICourse, "lectures"> {
-  _id: string,
+  _id: string;
   slug: string;
-  lectures?: ILecture[];
+  lectures?: ICourseUpdateLecture[];
 }
 // Lecture
 export type TCreateLectureParams = {
@@ -52,5 +55,29 @@ export interface IUpdateLectureParams {
     order?: string,
     _destroy?: boolean,
 
+  }
+}
+// lesson
+export type TCreateLessonParams = {
+  lecture: string,
+  course: string,
+  title?: string,
+  order?: string,
+  path?: string,
+  slug?: string
+  url?: string,
+  path?: string
+}
+export type TUpdateLessonParams = {
+  lecture: string,
+  course: string,
+  lessonId: string,
+  path?: string
+  updateData: {
+    title?: string,
+    slug?: string,
+    duration?: number,
+    content?: string,
+    video_url?: string,
   }
 }

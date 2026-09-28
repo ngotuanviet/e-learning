@@ -1,0 +1,192 @@
+'use client'
+import { ILesson } from '@/app/database/lesson.model'
+import * as z from "zod"
+
+import { Button } from "@/components/ui/button"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Controller, useForm } from "react-hook-form"
+import {
+  Field,
+
+  FieldError,
+
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from '@/components/ui/input'
+import Link from 'next/link'
+import { updateLesson } from '@/lib/actions/lesson.actions'
+import { toast } from 'react-toastify'
+const formSchema = z.object({
+  title: z.string(),
+  slug: z.string().optional(),
+  duration: z.number().optional(),
+  video_url: z.string().optional(),
+  content: z.string().optional()
+})
+
+const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+
+      title: lesson.title,
+      slug: lesson.slug,
+      duration: lesson.duration,
+      video_url: lesson.video_url,
+      content: lesson.content,
+    },
+  })
+  const onSubmit = async (values: any) => {
+    try {
+      const res = await updateLesson({
+        course: String(lesson.course),
+        lecture: String(lesson.lecture),
+        lessonId: lesson._id,
+        updateData: {
+          ...values
+        }
+      })
+      if (!res.success) {
+        toast.error(res.message)
+        return
+      }
+      toast.success(res.message)
+    } catch (error) {
+      console.error(error);
+
+    }
+  }
+  return (
+    <div>LessonItemUpdate
+
+      <form id="form-lesson-update" onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-2 gap-8">
+
+          <Controller
+            name="title"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="form-lesson-update">
+                  Tiêu đề:
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="form-lesson-update"
+                  autoComplete="off"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+
+            )}
+
+          />
+          <Controller
+            name="slug"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="form-lesson-update">
+                  Đường dẫn:
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="form-lesson-update"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Login button not working on mobile"
+                  autoComplete="off"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+
+            )}
+
+          />
+          <Controller
+            name="duration"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="form-lesson-update">
+                  Thời lượng:
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="form-lesson-update"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Vui lòng nhập thời lượng video"
+                  autoComplete="off"
+                  onChange={e => field.onChange(Number(e.target.value))}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+
+            )}
+          />
+          <Controller
+            name="video_url"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="form-lesson-update">
+                  Video URL:
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="form-lesson-update"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="nhập link video"
+                  autoComplete="off"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+
+            )}
+
+          />
+          <div></div>
+          <Controller
+            name="content"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="form-lesson-update">
+                  Nội dung:
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="form-lesson-update"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="nhập nội dung"
+                  autoComplete="off"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+
+            )}
+
+          />
+        </div>
+        <div className='flex justify-end gap-5 mt-10 font-semibold items-center'>
+          <Button type="submit" className={'cursor-pointer'} form="form-lesson-update">
+            Cập nhật
+          </Button>
+          <Link href={'/'} className='text-sm text-slate-500' >Xem trước</Link>
+        </div>
+
+      </form>
+    </div>
+  )
+}
+
+export default LessonItemUpdate

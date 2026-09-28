@@ -1,6 +1,7 @@
 'use server';
 import Course, { ICourse } from "@/app/database/course.model";
 import Lecture from "@/app/database/lecture.model";
+import Lesson from "@/app/database/lesson.model";
 import { connectMongo } from "@/lib/mongoose";
 import { ICourseUpdateParams, IUpdateLectureParams, TCreateCourseParams, TUpdateCourseParams } from "@/types";
 import { revalidatePath } from "next/cache";
@@ -64,6 +65,13 @@ export async function getCourseBySlug(slug: string): Promise<{ success: boolean;
       select: "_id title order ",
       match: {
         _destroy: false
+      },
+      populate: {
+        path: "lessons",
+        model: Lesson,
+        match: {
+          _destroy: false
+        }
       }
     });
 
@@ -108,7 +116,7 @@ export async function updateCourse(params: TUpdateCourseParams): Promise<{ succe
     console.error("Error updating course:", error);
     return {
       success: false,
-      message: "Failed to update course",
+      message: "Cập nhật khoá học thất bại",
       course: undefined,
     };
   }
@@ -124,7 +132,7 @@ export async function deleteCourse(params: TUpdateCourseParams): Promise<{ succe
     if (!updatedCourse) {
       return {
         success: false,
-        message: "Course not found",
+        message: "Cập nhật khoá học thất bại! Không tìm thấy khoá học",
         course: undefined,
       };
     }
