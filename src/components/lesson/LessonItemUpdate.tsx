@@ -1,6 +1,7 @@
 'use client'
 import { ILesson } from '@/app/database/lesson.model'
 import * as z from "zod"
+import { Editor } from '@tinymce/tinymce-react';
 
 import { Button } from "@/components/ui/button"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -16,6 +17,9 @@ import { Input } from '@/components/ui/input'
 import Link from 'next/link'
 import { updateLesson } from '@/lib/actions/lesson.actions'
 import { toast } from 'react-toastify'
+import { useEffect, useRef } from 'react';
+import { editorOptions } from '@/constants';
+import { useTheme } from 'next-themes';
 const formSchema = z.object({
   title: z.string(),
   slug: z.string().optional(),
@@ -25,6 +29,7 @@ const formSchema = z.object({
 })
 
 const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
+  const editorRef = useRef("")
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,6 +61,8 @@ const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
 
     }
   }
+
+  const { theme } = useTheme();
   return (
     <div>LessonItemUpdate
 
@@ -157,27 +164,27 @@ const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
             name="content"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
+              <Field data-invalid={fieldState.invalid} className='col-start-1 col-end-3'>
                 <FieldLabel htmlFor="form-lesson-update">
                   Nội dung:
                 </FieldLabel>
-                <Input
-                  {...field}
-                  id="form-lesson-update"
-                  aria-invalid={fieldState.invalid}
-                  placeholder="nhập nội dung"
-                  autoComplete="off"
+                <Editor
+                  apiKey={process.env.NEXT_PUBLIC_TINY_MCE_API_KEY}
+                  onInit={(_evt, editor) => {
+                    (editorRef.current = editor).setContent(
+                      lesson.content || ""
+                    );
+                  }}
+                  value={field.value}
+                  {...editorOptions(field, theme)}
                 />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
               </Field>
 
             )}
 
           />
         </div>
-        <div className='flex justify-end gap-5 mt-10 font-semibold items-center'>
+        <div className='flex justify-end gap-5 mt-10 font-semibold items-center '>
           <Button type="submit" className={'cursor-pointer'} form="form-lesson-update">
             Cập nhật
           </Button>
