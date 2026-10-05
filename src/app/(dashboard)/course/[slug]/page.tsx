@@ -14,7 +14,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { cn } from 'cn'
-import { ILecture } from '@/app/database/lecture.model'
+import { ICourseUpdateLecture } from '@/types'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
@@ -62,7 +62,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
           <div className="flex flex-col gap-y-3">
 
             {
-              lectures?.map((lecture: ILecture) => (
+              lectures?.map((lecture: ICourseUpdateLecture) => (
                 <Accordion key={lecture._id} >
                   <AccordionItem value={lecture._id} className={'mb-2'}>
                     <AccordionTrigger>
