@@ -16,6 +16,7 @@ import {
 import { cn } from 'cn'
 import { ICourseUpdateLecture } from '@/types'
 import LessonItem from '@/components/lesson/LessonItem'
+import LessonContent from '@/components/lesson/LessonContent'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
@@ -60,38 +61,10 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
           </div>
         </BoxSection>
         <BoxSection title='Nội dung khoá học' >
-          <div className="flex flex-col">
+          <BoxSection title='Nội dung khoá học' >
+            <LessonContent lectures={lectures} />
 
-            {
-              lectures?.map((lecture: ICourseUpdateLecture) => (
-                <Accordion key={lecture._id} >
-                  <AccordionItem value={lecture._id} className={'mb-2'}>
-                    <AccordionTrigger>
-                      <div className={cn("flex items-center gap-3 justify-between w-full pr-5")}>
-
-                        <div className="font-bold text-lg">{lecture.title}</div>
-
-
-                      </div>
-
-                    </AccordionTrigger>
-                    <AccordionContent className={'bg-transparent! border-none py-4'}>
-                      <div className="flex flex-col gap-3">
-                        {
-                          lecture.lessons.map((lesson) => (
-                            <LessonItem key={lesson._id} lesson={lesson} />
-                          ))
-                        }
-                      </div>
-
-                    </AccordionContent>
-                  </AccordionItem>
-
-                </Accordion>
-              ))
-            }
-
-          </div>
+          </BoxSection>
 
         </BoxSection>
         <BoxSection title='Yêu cầu' >

@@ -1,16 +1,10 @@
 import LessonNavigation from '@/app/(dashboard)/[course]/lesson/LessonNavigation';
 import PageNotFound from '@/app/not-found';
-import LessonItem from '@/components/lesson/LessonItem';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
+import Heading from '@/components/common/Heading';
+import LessonContent from '@/components/lesson/LessonContent';
 import { findAllLesson, getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { ICourseUpdateLecture } from '@/types';
-import { cn } from 'cn';
-import Link from 'next/link';
+import React from 'react';
 
 const page = async ({ params, searchParams }: { params: Promise<{ course: string }>, searchParams: Promise<{ slug: string }> }) => {
   const { slug } = await searchParams;
@@ -34,49 +28,24 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
   const currentLessonIndex = allLessons.findIndex((el) => el.slug === lessonCurrent?.slug);
   const prevLesson = currentLessonIndex > 0 ? allLessons[currentLessonIndex - 1] : undefined;
   const nextLesson = currentLessonIndex !== -1 && currentLessonIndex < allLessons.length - 1 ? allLessons[currentLessonIndex + 1] : undefined;
+  const contentLesson = lessonCurrent.content;
 
   return (
-    <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
+    <div className='grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 items-start '>
       <div>
         <div className="relative mb-5 aspect-video">
           <iframe className='w-full h-full object-fill rounded-lg' src={`https://www.youtube.com/embed/${videoId}`} referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
         </div>
         <LessonNavigation nextLesson={nextLesson} prevLesson={prevLesson} course={course} />
+        <Heading className='mt-10'>{lessonCurrent.title}</Heading>
+        {contentLesson && (
+          <div className="p-5 mt-10 rounded-lg bgDarkMode border borderDarkMode entry-content">
+            <div dangerouslySetInnerHTML={{ __html: contentLesson }} />
+          </div>
+        )}
       </div>
-      <div>
-        <div className="flex flex-col">
-          {
-            lectures?.map((lecture: ICourseUpdateLecture) => {
-              const hasCurrentLesson = lecture.lessons?.some((l) => l.slug === lessonCurrent.slug);
-
-              return (
-                <Accordion key={lecture._id} defaultValue={hasCurrentLesson ? [lecture._id] : []}>
-                  <AccordionItem value={lecture._id} className={'mb-2'}>
-                    <AccordionTrigger>
-                      <div className={cn("flex items-center gap-3 justify-between w-full pr-5")}>
-                        <div className="font-bold text-lg">{lecture.title}</div>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className={'bg-transparent! border-none py-4'}>
-                      <div className="flex flex-col gap-3">
-                        {
-                          lecture.lessons.map((lesson) => (
-                            <LessonItem
-                              key={lesson._id}
-                              lesson={lesson}
-                              href={`/${course}/lesson?slug=${lesson.slug}`}
-                              isActive={lesson.slug === slug}
-                            />
-                          ))
-                        }
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              );
-            })
-          }
-        </div>
+      <div className='sticky top-0 right-0 max-h-[calc(100svh-100px)] overflow-y-auto '>
+        <LessonContent lectures={lectures} lessonCurrent={lessonCurrent} slug={slug} course={course} />
       </div>
     </div>
   );

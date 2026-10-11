@@ -12,6 +12,21 @@
     -webkit-appearance: none;
     margin: 0;
   }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(147, 148, 161, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(147, 148, 161, 0.5);
+  }
 }
 @theme inline {
   --font-primary: var(--font-manrope);
@@ -57,6 +72,9 @@
     }
   }
 }
+a {
+  text-decoration: none;
+}
 @layer utilities {
   .bgDarkMode {
     @apply dark:bg-grayDarker bg-white;
@@ -99,5 +117,34 @@
         padding-left: 100px;
       }
     }
+  }
+}
+.entry-content {
+  font-size: 16px;
+  line-height: 2;
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  ul,
+  ol,
+  figure {
+    @apply mb-5;
+  }
+  ol {
+    list-style: decimal;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol,
+  ul {
+    @apply pl-10;
+  }
+  a {
+    @apply underline text-primary;
   }
 }
