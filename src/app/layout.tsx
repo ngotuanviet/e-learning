@@ -7,7 +7,6 @@ import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { ToastContainer } from "react-toastify";
-
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
@@ -23,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
         className={cn("font-sans", geist.variable)}
       >
-        <body className={`${manrope.className} font-primary`}>
+        <body className={`${manrope.className} font-primary`} suppressHydrationWarning>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

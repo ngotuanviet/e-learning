@@ -1,0 +1,48 @@
+"use client";
+import { ILesson } from '@/app/database/lesson.model';
+import { IconArrowLeft, IconArrowRight } from '@/components/icon';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
+import React from 'react';
+
+const LessonNavigation = ({
+  prevLesson,
+  nextLesson,
+  course,
+}: {
+  prevLesson: ILesson | undefined;
+  nextLesson: ILesson | undefined;
+  course: string;
+}) => {
+  const router = useRouter();
+
+  const handleNavigate = (slug?: string) => {
+    if (!slug) return;
+    router.push(`/${course}/lesson?slug=${slug}`);
+  };
+
+  return (
+    <div className="flex items-center justify-between">
+      <div className='gap-3 flex'>
+        <Button
+          type="button"
+          onClick={() => handleNavigate(prevLesson?.slug)}
+          className={'size-10 p-2'}
+          disabled={!prevLesson}
+        >
+          <IconArrowLeft />
+        </Button>
+        <Button
+          type="button"
+          onClick={() => handleNavigate(nextLesson?.slug)}
+          className={'size-10'}
+          disabled={!nextLesson}
+        >
+          <IconArrowRight />
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default LessonNavigation;
