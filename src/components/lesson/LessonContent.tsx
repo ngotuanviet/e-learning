@@ -1,11 +1,23 @@
+import { IHistory } from '@/app/database/history.model';
 import { ILesson } from '@/app/database/lesson.model';
 import LessonItem from '@/components/lesson/LessonItem';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ICourseUpdateLecture } from '@/types';
 import { cn } from 'cn';
-import React from 'react';
 
-const LessonContent = ({ lectures, lessonCurrent, slug, course }: { lectures: ICourseUpdateLecture[] | undefined, lessonCurrent?: ILesson | undefined, slug?: string, course?: string }) => {
+const LessonContent = ({
+  histories = [],
+  lectures,
+  lessonCurrent,
+  slug,
+  course,
+}: {
+  histories?: IHistory[];
+  lectures: ICourseUpdateLecture[] | undefined;
+  lessonCurrent?: ILesson | undefined;
+  slug?: string;
+  course?: string;
+}) => {
   return (
     <div className="flex flex-col">
 
@@ -25,8 +37,13 @@ const LessonContent = ({ lectures, lessonCurrent, slug, course }: { lectures: IC
                   <div className="flex flex-col gap-3">
                     {
                       lecture.lessons.map((lesson) => (
-                        <LessonItem key={lesson._id} lesson={lesson} href={!course ? '' : `/${course}/lesson?slug=${lesson.slug}`}
-                          isActive={!slug ? false : lesson.slug === slug} />
+                        <LessonItem
+                          isChecked={histories?.some((el) => lesson._id === el.lesson?.toString())}
+                          key={lesson._id}
+                          lesson={lesson}
+                          href={!course ? '' : `/${course}/lesson?slug=${lesson.slug}`}
+                          isActive={!slug ? false : lesson.slug === slug}
+                        />
                       ))
                     }
                   </div>

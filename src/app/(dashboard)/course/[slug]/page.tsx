@@ -61,11 +61,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
           </div>
         </BoxSection>
         <BoxSection title='Nội dung khoá học' >
-          <BoxSection title='Nội dung khoá học' >
-            <LessonContent lectures={lectures} />
-
-          </BoxSection>
-
+          <LessonContent lectures={lectures} />
         </BoxSection>
         <BoxSection title='Yêu cầu' >
 

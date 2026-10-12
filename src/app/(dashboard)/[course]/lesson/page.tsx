@@ -2,9 +2,9 @@ import LessonNavigation from '@/app/(dashboard)/[course]/lesson/LessonNavigation
 import PageNotFound from '@/app/not-found';
 import Heading from '@/components/common/Heading';
 import LessonContent from '@/components/lesson/LessonContent';
+import { getHistory } from '@/lib/actions/history.actions';
 import { findAllLesson, getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { ICourseUpdateLecture } from '@/types';
-import React from 'react';
 
 const page = async ({ params, searchParams }: { params: Promise<{ course: string }>, searchParams: Promise<{ slug: string }> }) => {
   const { slug } = await searchParams;
@@ -29,6 +29,8 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
   const prevLesson = currentLessonIndex > 0 ? allLessons[currentLessonIndex - 1] : undefined;
   const nextLesson = currentLessonIndex !== -1 && currentLessonIndex < allLessons.length - 1 ? allLessons[currentLessonIndex + 1] : undefined;
   const contentLesson = lessonCurrent.content;
+  const histories = await getHistory({ course: courseId })
+
 
   return (
     <div className='grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 items-start '>
@@ -45,7 +47,10 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
         )}
       </div>
       <div className='sticky top-0 right-0 max-h-[calc(100svh-100px)] overflow-y-auto '>
-        <LessonContent lectures={lectures} lessonCurrent={lessonCurrent} slug={slug} course={course} />
+        <div className='h-3 w-full rounded-full border borderDarkMode bgDarkMode mb-2'>
+          <div className="w-0 h-full rounded-full bg-primary"></div>
+        </div>
+        <LessonContent histories={histories ? JSON.parse(JSON.stringify(histories)) : []} lectures={lectures} lessonCurrent={lessonCurrent} slug={slug} course={course} />
       </div>
     </div>
   );

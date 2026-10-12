@@ -1,6 +1,8 @@
-
+'use client'
 import { ILesson } from '@/app/database/lesson.model'
 import { IconPlay } from '@/components/icon'
+import { Checkbox } from '@/components/ui/checkbox';
+import { createHistory } from '@/lib/actions/history.actions';
 import { cn } from 'cn'
 import Link from 'next/link'
 
@@ -9,9 +11,22 @@ interface LessonItemProps {
   href?: string;
   className?: string;
   isActive?: boolean;
+  isChecked?: boolean;
 }
 
-const LessonItem = ({ href, lesson, className, isActive }: LessonItemProps) => {
+const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: LessonItemProps) => {
+  const handleCommitLesson = async (checked: boolean) => {
+    await createHistory({
+      params: {
+        course: lesson.course.toString(),
+        lesson: lesson._id,
+        checked,
+      },
+    })
+
+
+
+  }
   const content = (
     <div
       className={cn(
@@ -20,6 +35,17 @@ const LessonItem = ({ href, lesson, className, isActive }: LessonItemProps) => {
         className
       )}
     >
+
+      {href && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Checkbox
+            defaultChecked={isChecked}
+            className='shrink-0 text-white size-5'
+            onCheckedChange={(checked) => handleCommitLesson(checked)}
+          />
+        </div>
+      )}
+
       <IconPlay className='size-4 shrink-0' />
       <h4 className='truncate line-clamp-1'>{lesson.title}</h4>
       <span className='ml-auto text-xs font-semibold shrink-0'>{lesson.duration} phút</span>
@@ -28,7 +54,7 @@ const LessonItem = ({ href, lesson, className, isActive }: LessonItemProps) => {
 
   if (href) {
     return (
-      <Link href={href} className={cn("block", isActive && "pointer-events-none")}>
+      <Link href={href} className={cn("block ")}>
         {content}
       </Link>
     );
