@@ -30,6 +30,7 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
   const nextLesson = currentLessonIndex !== -1 && currentLessonIndex < allLessons.length - 1 ? allLessons[currentLessonIndex + 1] : undefined;
   const contentLesson = lessonCurrent.content;
   const histories = await getHistory({ course: courseId })
+  const completePercentage = (histories?.length || 0) / (lessonList.data?.length || 1) * 100;
 
 
   return (
@@ -48,7 +49,7 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
       </div>
       <div className='sticky top-0 right-0 max-h-[calc(100svh-100px)] overflow-y-auto '>
         <div className='h-3 w-full rounded-full border borderDarkMode bgDarkMode mb-2'>
-          <div className="w-0 h-full rounded-full bg-primary"></div>
+          <div className=" transition-all duration-300 h-full rounded-full bg-primary" style={{ width: `${completePercentage}%` }}></div>
         </div>
         <LessonContent histories={histories ? JSON.parse(JSON.stringify(histories)) : []} lectures={lectures} lessonCurrent={lessonCurrent} slug={slug} course={course} />
       </div>

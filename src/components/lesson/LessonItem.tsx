@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { createHistory } from '@/lib/actions/history.actions';
 import { cn } from 'cn'
 import Link from 'next/link'
+import { ur } from 'zod/v4/locales';
 
 interface LessonItemProps {
   lesson: ILesson;
@@ -16,13 +17,19 @@ interface LessonItemProps {
 
 const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: LessonItemProps) => {
   const handleCommitLesson = async (checked: boolean) => {
-    await createHistory({
-      params: {
-        course: lesson.course.toString(),
-        lesson: lesson._id,
-        checked,
-      },
-    })
+    try {
+      await createHistory({
+        params: {
+          course: lesson.course.toString(),
+          lesson: lesson._id,
+          checked,
+          path: href || "/",
+        },
+      })
+    } catch (error) {
+
+    }
+
 
 
 

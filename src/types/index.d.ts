@@ -85,5 +85,6 @@ export type TUpdateLessonParams = {
 export type TCreateHistoryParams = {
   course: string,
   lesson: string,
-  checked: boolean
+  checked: boolean,
+  path: string
 }
