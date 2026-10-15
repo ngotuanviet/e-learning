@@ -4,11 +4,17 @@ import Heading from '@/components/common/Heading';
 import LessonContent from '@/components/lesson/LessonContent';
 import { getHistory } from '@/lib/actions/history.actions';
 import { findAllLesson, getLessonBySlug } from '@/lib/actions/lesson.actions';
+import { getUserById } from '@/lib/actions/user.actions';
 import { ICourseUpdateLecture } from '@/types';
-
+import { EUserRole } from '@/types/enums';
+import { auth } from '@clerk/nextjs/server'
 const page = async ({ params, searchParams }: { params: Promise<{ course: string }>, searchParams: Promise<{ slug: string }> }) => {
   const { slug } = await searchParams;
   const { course } = await params;
+  const { userId } = await auth();
+  if (!userId) return null
+  const findUser = await getUserById(userId?.toString() || '')
+  if (!findUser) return null
 
   if (!slug || !course) return <PageNotFound />;
   const res = await getLessonBySlug({ slug, course });
@@ -17,6 +23,12 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
   const lessonCurrent = res.data;
   const videoId = lessonCurrent?.video_url?.split('v=')[1];
   const courseId = lessonCurrent.course ? String(lessonCurrent.course) : course;
+  // kiểm tra khoá học này có đã được mua hay chưa
+  if (!findUser?.user?.courses?.includes(courseId)) return <PageNotFound />;
+
+
+
+
   const lessonList = await findAllLesson({ course: courseId });
   const lectures = (lessonList?.lectures || res?.lectures || []) as ICourseUpdateLecture[];
 

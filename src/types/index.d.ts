@@ -17,6 +17,7 @@ export type TCreateUserParams = {
   username: string,
   email: string,
   name?: string,
+  courses?: string[],
   avatar?: string,
   role?: string,
 }
