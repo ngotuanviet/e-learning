@@ -1,8 +1,10 @@
 'use server';
 
+import { ICourse } from "@/app/database/course.model";
 import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateUserParams } from "@/types";
+import { auth } from "@clerk/nextjs/server";
 
 export default async function createUser(params: TCreateUserParams): Promise<{ success: boolean; user: TCreateUserParams | undefined }> {
   try {
@@ -35,5 +37,28 @@ export async function getUserById(id: string): Promise<{ success: boolean; user:
   } catch (error) {
     console.error("Error fetching user by ID:", error);
     throw new Error("Failed to fetch user by ID");
+  }
+}
+export const getUserCourses = async (): Promise<{ success: boolean; message?: string; courses: ICourse[] | undefined }> => {
+  try {
+    await connectMongo();
+    const { userId } = await auth();
+    const findUser = await User.findOne({ clerkId: userId }).populate("courses")
+    if (!findUser) return {
+      success: true,
+      message: "Không có khoá học nào",
+      courses: []
+    }
+    return {
+      success: true,
+      courses: JSON.parse(JSON.stringify(findUser.courses))
+    }
+
+  } catch (error) {
+    console.error(error);
+    return {
+      success: false,
+      courses: []
+    }
   }
 }

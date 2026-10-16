@@ -38,7 +38,7 @@ const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: Le
     <div
       className={cn(
         'flex items-center gap-3 text-sm font-medium bgDarkMode border borderDarkMode rounded-lg p-4 transition-all',
-        isActive && 'ring-2 ring-primary text-primary font-semibold',
+        isActive && 'ring-2 ring-primary text-primary font-bold',
         className
       )}
     >

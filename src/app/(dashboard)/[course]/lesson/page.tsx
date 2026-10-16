@@ -1,3 +1,4 @@
+import LessonLeft from '@/app/(dashboard)/[course]/lesson/LessonLeft';
 import LessonNavigation from '@/app/(dashboard)/[course]/lesson/LessonNavigation';
 import PageNotFound from '@/app/not-found';
 import Heading from '@/components/common/Heading';
@@ -6,7 +7,6 @@ import { getHistory } from '@/lib/actions/history.actions';
 import { findAllLesson, getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { getUserById } from '@/lib/actions/user.actions';
 import { ICourseUpdateLecture } from '@/types';
-import { EUserRole } from '@/types/enums';
 import { auth } from '@clerk/nextjs/server'
 const page = async ({ params, searchParams }: { params: Promise<{ course: string }>, searchParams: Promise<{ slug: string }> }) => {
   const { slug } = await searchParams;
@@ -43,25 +43,14 @@ const page = async ({ params, searchParams }: { params: Promise<{ course: string
   const contentLesson = lessonCurrent.content;
   const histories = await getHistory({ course: courseId })
   const completePercentage = (histories?.length || 0) / (lessonList.data?.length || 1) * 100;
-
+  const url = `/${course}/lesson?slug=${slug}`
 
   return (
     <div className='grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 items-start '>
-      <div>
-        <div className="relative mb-5 aspect-video">
-          <iframe className='w-full h-full object-fill rounded-lg' src={`https://www.youtube.com/embed/${videoId}`} referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-        </div>
-        <LessonNavigation nextLesson={nextLesson} prevLesson={prevLesson} course={course} />
-        <Heading className='mt-10'>{lessonCurrent.title}</Heading>
-        {contentLesson && (
-          <div className="p-5 mt-10 rounded-lg bgDarkMode border borderDarkMode entry-content">
-            <div dangerouslySetInnerHTML={{ __html: contentLesson }} />
-          </div>
-        )}
-      </div>
+      <LessonLeft title={lessonCurrent.title} prevLesson={prevLesson} nextLesson={nextLesson} course={course} videoId={videoId} contentLesson={contentLesson} url={url} />
       <div className='sticky top-0 right-0 max-h-[calc(100svh-100px)] overflow-y-auto '>
         <div className='h-3 w-full rounded-full border borderDarkMode bgDarkMode mb-2'>
-          <div className=" transition-all duration-300 h-full rounded-full bg-primary" style={{ width: `${completePercentage}%` }}></div>
+          <div className="   transition-all duration-300 h-full rounded-full bg-primary" style={{ width: `${completePercentage}%` }}></div>
         </div>
         <LessonContent histories={histories ? JSON.parse(JSON.stringify(histories)) : []} lectures={lectures} lessonCurrent={lessonCurrent} slug={slug} course={course} />
       </div>

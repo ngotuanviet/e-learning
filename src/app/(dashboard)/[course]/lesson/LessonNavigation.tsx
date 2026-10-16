@@ -23,7 +23,7 @@ const LessonNavigation = ({
 
   return (
     <div className="flex items-center justify-between">
-      <div className='gap-3 flex'>
+      <div className='gap-3 flex text-white'>
         <Button
           type="button"
           onClick={() => handleNavigate(prevLesson?.slug)}
@@ -35,7 +35,7 @@ const LessonNavigation = ({
         <Button
           type="button"
           onClick={() => handleNavigate(nextLesson?.slug)}
-          className={'size-10'}
+          className={'size-10 '}
           disabled={!nextLesson}
         >
           <IconArrowRight />

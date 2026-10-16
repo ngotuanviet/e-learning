@@ -1,17 +1,19 @@
-import { CourseGrid } from "@/components/common"
+import CourseGrid from '@/components/common/CourseGrid'
 import CourseItem from "@/components/course/CourseItem"
 import Heading from "@/components/common/Heading"
+import { getUserCourses } from "@/lib/actions/user.actions"
+import { ICourse } from "@/app/database/course.model"
+import StudyCourse from '@/app/(dashboard)/study/StudyCourse'
 
 
-const page = () => {
+const page = async () => {
+  const res = await getUserCourses()
+
   return (
     <div><Heading>Khu vực học tập</Heading>
-      {/* <CourseGrid>
-        <CourseItem />
-        <CourseItem />
-        <CourseItem />
-        <CourseItem />
-      </CourseGrid> */}
+      <StudyCourse courses={res.courses} />
+
+
     </div>
   )
 }

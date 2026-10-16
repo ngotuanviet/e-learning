@@ -166,10 +166,10 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
       </Table>
       <div className="flex justify-end gap-3 mt-5">
         <button className={commonClassNames.paginationButton}>
-          <IconArrowLeft className="size-6" />
+          <IconArrowLeft className="size-4" />
         </button>
         <button className={commonClassNames.paginationButton}>
-          <IconArrowRight className="size-6" />
+          <IconArrowRight className="size-4" />
         </button>
       </div>
     </>
