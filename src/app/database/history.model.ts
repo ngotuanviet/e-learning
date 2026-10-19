@@ -24,9 +24,13 @@ const historySchema = new Schema<IHistory>({
   },
   created_at: {
     type: Date,
-    default: Date.now()
+    default: Date.now
   }
 });
+
+historySchema.index({ user: 1, course: 1 });
+historySchema.index({ user: 1, lesson: 1 });
+
 const History = models.History || model<IHistory>("History", historySchema);
 
 export default History;

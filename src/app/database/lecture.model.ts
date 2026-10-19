@@ -17,5 +17,8 @@ const lectureSchema = new Schema<ILecture>({
   _destroy: { type: Boolean, default: false },
   created_at: { type: Date, default: Date.now },
 });
+
+lectureSchema.index({ course: 1, order: 1 });
+
 const Lecture = models.Lecture || model<ILecture>("Lecture", lectureSchema);
 export default Lecture;

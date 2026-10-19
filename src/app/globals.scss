@@ -109,6 +109,9 @@ a {
   .flexCenter {
     @apply flex items-center justify-center;
   }
+  .skeleton {
+    @apply bg-gray-200 dark:bg-grayDarker animate-pulse;
+  }
 }
 @media screen and (max-width: 1023.98px) {
   .course-slider {

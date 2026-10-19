@@ -28,5 +28,10 @@ const lessonSchema = new Schema<ILesson>({
   _destroy: { type: Boolean, default: false },
   created_at: { type: Date, default: Date.now },
 });
+
+lessonSchema.index({ slug: 1, course: 1 });
+lessonSchema.index({ course: 1, order: 1 });
+lessonSchema.index({ lecture: 1 });
+
 const Lesson = models.Lesson || model<ILesson>("Lesson", lessonSchema);
 export default Lesson;

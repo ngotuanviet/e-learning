@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 export async function getCourseAll(): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
   try {
     await connectMongo();
-    const course = await Course.find();
+    const course = await Course.find({ _destroy: false }).lean();
 
     if (!course) {
       return {
@@ -16,15 +16,16 @@ export async function getCourseAll(): Promise<{ success: boolean; message?: stri
         message: "Course not found",
         course: [],
       };
-    } return {
+    }
+    return {
       success: true,
-      course: [...course].map((c) => JSON.parse(JSON.stringify(c))),
+      course: JSON.parse(JSON.stringify(course)),
     };
   } catch (error) {
-    console.error("Error fetching course by slug:", error);
+    console.error("Error fetching courses:", error);
     return {
       success: false,
-      message: "Failed to fetch course by slug",
+      message: "Failed to fetch courses",
       course: [],
     };
   }
@@ -33,7 +34,7 @@ export async function getCourseAll(): Promise<{ success: boolean; message?: stri
 export async function createCourse(courseData: TCreateCourseParams): Promise<{ success: boolean; message?: string; course: TCreateCourseParams | undefined }> {
   try {
     await connectMongo();
-    const existingCourse = await Course.findOne({ slug: courseData.slug });
+    const existingCourse = await Course.findOne({ slug: courseData.slug }).select("_id").lean();
     if (existingCourse) {
       return {
         success: false,
@@ -59,10 +60,10 @@ export async function createCourse(courseData: TCreateCourseParams): Promise<{ s
 export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourseUpdateParams | undefined }> {
   try {
     await connectMongo();
-    const course = await Course.findOne({ slug }).populate({
+    const course = await Course.findOne({ slug, _destroy: false }).populate({
       path: "lectures",
       model: Lecture,
-      select: "_id title order ",
+      select: "_id title order",
       match: {
         _destroy: false
       },
@@ -73,7 +74,7 @@ export async function getCourseBySlug(slug: string): Promise<{ success: boolean;
           _destroy: false
         }
       }
-    });
+    }).lean();
 
     if (!course) {
       return {

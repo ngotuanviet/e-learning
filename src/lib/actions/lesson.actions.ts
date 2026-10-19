@@ -112,21 +112,43 @@ export const getLessonBySlug = async ({
         message: "Course not found",
       };
     }
-    const lessonDetail = await Lesson.findOne({
-      slug: slug,
-      course: findCourse.course?._id,
-    });
+
+    const lectures = (findCourse.course.lectures || []) as ICourseUpdateLecture[];
+    let lessonDetail: ILesson | undefined;
+
+    // Tìm trực tiếp từ lectures đã được populate sẵn để không tốn thêm query Lesson.findOne
+    for (const lecture of lectures) {
+      const found = lecture.lessons?.find((l) => l.slug === slug);
+      if (found) {
+        lessonDetail = found;
+        break;
+      }
+    }
+
+    // Fallback nếu bài học chưa gán vào lecture nào
+    if (!lessonDetail) {
+      const queryLesson = await Lesson.findOne({
+        slug: slug,
+        course: findCourse.course._id,
+        _destroy: false,
+      }).lean();
+      if (queryLesson) {
+        lessonDetail = JSON.parse(JSON.stringify(queryLesson));
+      }
+    }
+
     if (!lessonDetail) {
       return {
         success: false,
         message: "Lesson not found",
       };
     }
+
     return {
       success: true,
       message: "Lesson found",
-      data: JSON.parse(JSON.stringify(lessonDetail)),
-      lectures: findCourse.course.lectures || [],
+      data: lessonDetail,
+      lectures,
     };
   } catch (e) {
     console.error(e);
@@ -151,8 +173,8 @@ export const findAllLesson = async ({
     await connectMongo();
     const cleanId = course.replace(/['"]+/g, '');
     const targetCourse = mongoose.isValidObjectId(cleanId)
-      ? await Course.findById(cleanId)
-      : await Course.findOne({ slug: cleanId });
+      ? await Course.findById(cleanId).select("slug").lean()
+      : await Course.findOne({ slug: cleanId }).select("slug").lean();
 
     if (!targetCourse) {
       return {
@@ -165,16 +187,12 @@ export const findAllLesson = async ({
 
     const courseDetail = await getCourseBySlug(targetCourse.slug);
     const lectures = (courseDetail?.course?.lectures || []) as ICourseUpdateLecture[];
-
-    const lessons = await Lesson.find({
-      course: targetCourse._id,
-      _destroy: false,
-    }).sort({ order: 1 });
+    const lessons = lectures.flatMap((lecture) => lecture.lessons || []);
 
     return {
       success: true,
-      data: JSON.parse(JSON.stringify(lessons)),
-      lectures: JSON.parse(JSON.stringify(lectures)),
+      data: lessons,
+      lectures,
     };
   } catch (error) {
     console.error(error);

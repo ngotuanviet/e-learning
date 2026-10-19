@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache"
 
 export async function createLecture(params: TCreateLectureParams) {
   try {
-    connectMongo()
+    await connectMongo()
     const findCourse = await Course.findById(params.course)
     if (!findCourse) {
       return {
@@ -20,7 +20,7 @@ export async function createLecture(params: TCreateLectureParams) {
     }
     const newLecture = await Lecture.create(params)
     findCourse.lectures.push(newLecture._id)
-    findCourse.save()
+    await findCourse.save()
     revalidatePath(params.path || '/')
     return {
       success: true,
@@ -28,12 +28,11 @@ export async function createLecture(params: TCreateLectureParams) {
     }
   } catch (error) {
     console.error(error);
-
   }
 }
 export async function updateLecture({ lectureId, path, updateData }: IUpdateLectureParams): Promise<{ success: boolean; message?: string; }> {
   try {
-    connectMongo()
+    await connectMongo()
     const updateLecture = await Lecture.findByIdAndUpdate(lectureId, updateData, {
       returnDocument: 'after'
     })
@@ -55,5 +54,4 @@ export async function updateLecture({ lectureId, path, updateData }: IUpdateLect
       message: "Failed to delete lecture",
     };
   }
-
 }

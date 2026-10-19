@@ -59,6 +59,10 @@ const courseSchema = new Schema<ICourse>({
   lectures: [{ type: Schema.Types.ObjectId, ref: "Lecture" }],
   _destroy: { type: Boolean, default: false },
 });
+
+courseSchema.index({ slug: 1 }, { unique: true });
+courseSchema.index({ status: 1 });
+
 const Course = models.Course || model<ICourse>("Course", courseSchema);
 
 export default Course;

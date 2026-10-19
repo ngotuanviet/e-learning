@@ -23,7 +23,7 @@ export async function getUserById(id: string): Promise<{ success: boolean; user:
     await connectMongo();
     const user = await User.findOne({
       clerkId: id,
-    }).exec();
+    }).lean();
     if (!user) {
       return {
         success: false,
@@ -36,14 +36,17 @@ export async function getUserById(id: string): Promise<{ success: boolean; user:
     };
   } catch (error) {
     console.error("Error fetching user by ID:", error);
-    throw new Error("Failed to fetch user by ID");
+    return {
+      success: false,
+      user: undefined,
+    };
   }
 }
 export const getUserCourses = async (): Promise<{ success: boolean; message?: string; courses: ICourse[] | undefined }> => {
   try {
     await connectMongo();
     const { userId } = await auth();
-    const findUser = await User.findOne({ clerkId: userId }).populate("courses")
+    const findUser = await User.findOne({ clerkId: userId }).populate("courses").lean();
     if (!findUser) return {
       success: true,
       message: "Không có khoá học nào",

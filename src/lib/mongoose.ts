@@ -1,23 +1,38 @@
 'use server';
 import mongoose from "mongoose";
-let isConnected = false;
+
+// Cache connection in global scope for Next.js hot reload and concurrent server actions
+let cached = (global as any).mongoose;
+
+if (!cached) {
+  cached = (global as any).mongoose = { conn: null, promise: null };
+}
+
 export const connectMongo = async () => {
-  if (process.env.MONGODB_URI === undefined) {
+  if (!process.env.MONGODB_URI) {
     throw new Error("MONGODB_URI is not defined in the environment variables");
   }
-  if (isConnected) {
-    console.log("Already connected to MongoDB");
-    return;
-  }
-  try {
 
-    await mongoose.connect(process.env.MONGODB_URI as string, {
-      dbName: "elearning",
-    });
-    isConnected = true;
-    console.log("Connected to MongoDB");
-  } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
-    process.exit(1);
+  if (cached.conn) {
+    return cached.conn;
   }
+
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(process.env.MONGODB_URI, {
+        dbName: "elearning",
+        bufferCommands: false,
+      })
+      .then((m) => m);
+  }
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    cached.promise = null;
+    console.error("Error connecting to MongoDB:", error);
+    throw error;
+  }
+
+  return cached.conn;
 };
