@@ -5,6 +5,7 @@ import { getUserCourses } from "@/lib/actions/user.actions"
 import { ICourse } from "@/app/database/course.model"
 import StudyCourse from '@/app/(dashboard)/study/StudyCourse'
 
+export const dynamic = "force-dynamic";
 
 const page = async () => {
   const res = await getUserCourses()
