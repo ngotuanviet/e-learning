@@ -1,0 +1,65 @@
+import LessonLeft from '@/app/(dashboard)/[course]/lesson/LessonLeft';
+import PageNotFound from '@/app/not-found';
+import { getLessonBySlug } from '@/lib/actions/lesson.actions';
+import { getUserById } from '@/lib/actions/user.actions';
+import { ICourseUpdateLecture } from '@/types';
+import { auth } from '@clerk/nextjs/server';
+
+const PlayerPage = async ({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ course: string }>;
+  searchParams: Promise<{ slug: string }>;
+}) => {
+  const [{ slug }, { course }, { userId }] = await Promise.all([
+    searchParams,
+    params,
+    auth(),
+  ]);
+
+  if (!userId) return null;
+  if (!slug || !course) return <PageNotFound />;
+
+  const [findUser, res] = await Promise.all([
+    getUserById(userId),
+    getLessonBySlug({ slug, course }),
+  ]);
+
+  if (!findUser?.user || !res?.success || !res?.data) return <PageNotFound />;
+
+  const lessonCurrent = res.data;
+  const courseId = lessonCurrent.course ? String(lessonCurrent.course) : course;
+
+  // Kiểm tra khoá học đã được mua hay chưa
+  const userCourses = (findUser.user.courses || []).map((c: any) => String(c));
+  if (!userCourses.includes(courseId)) return <PageNotFound />;
+
+  const videoId = lessonCurrent?.video_url?.split('v=')[1] || '';
+  const lectures = (res.lectures || []) as ICourseUpdateLecture[];
+  const allLessons = lectures.flatMap((lecture) => lecture.lessons || []);
+
+  const currentLessonIndex = allLessons.findIndex((el) => el.slug === lessonCurrent.slug);
+  const prevLesson = currentLessonIndex > 0 ? allLessons[currentLessonIndex - 1] : undefined;
+  const nextLesson =
+    currentLessonIndex !== -1 && currentLessonIndex < allLessons.length - 1
+      ? allLessons[currentLessonIndex + 1]
+      : undefined;
+
+  const contentLesson = lessonCurrent.content;
+  const url = `/${course}/lesson?slug=${slug}`;
+
+  return (
+    <LessonLeft
+      title={lessonCurrent?.title}
+      prevLesson={prevLesson}
+      nextLesson={nextLesson}
+      course={course}
+      videoId={videoId}
+      contentLesson={contentLesson}
+      url={url}
+    />
+  );
+};
+
+export default PlayerPage;
