@@ -33,10 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
             <ToastContainer autoClose={2000} hideProgressBar position="top-right" />
           </ThemeProvider>
-
+          <SpeedInsights />
         </body>
       </html>
-      <SpeedInsights />
     </ClerkProvider>
   );
 }
