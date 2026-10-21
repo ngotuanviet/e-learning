@@ -2,6 +2,7 @@
 import { ILesson } from '@/app/database/lesson.model';
 import { IconArrowLeft, IconArrowRight } from '@/components/icon';
 import { Button } from '@/components/ui/button';
+import useGlobalStore from '@/store';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 
@@ -15,6 +16,7 @@ const LessonNavigation = ({
   course: string;
 }) => {
   const router = useRouter();
+  const { setExpandedPlayer, expandedPlayer } = useGlobalStore()
 
   const handleNavigate = (slug?: string) => {
     if (!slug) return;
@@ -41,6 +43,7 @@ const LessonNavigation = ({
           <IconArrowRight />
         </Button>
       </div>
+      <Button onClick={() => setExpandedPlayer(!expandedPlayer)} className={'p-5'}>{expandedPlayer ? "Mặc định" : "Mở rộng"}</Button>
     </div>
   );
 };

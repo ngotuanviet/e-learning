@@ -6,6 +6,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ToastContainer } from "react-toastify";
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description: "Nền tảng học trực tuyến",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider>
       <html
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         </body>
       </html>
+      <SpeedInsights />
     </ClerkProvider>
   );
 }

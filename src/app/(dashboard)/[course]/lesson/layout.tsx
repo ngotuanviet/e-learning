@@ -1,3 +1,4 @@
+import LessonWrapper from '@/app/(dashboard)/[course]/lesson/LessonWrapper';
 import React, { Suspense } from 'react';
 
 const Layout = ({
@@ -10,11 +11,11 @@ const Layout = ({
   children: React.ReactNode;
 }) => {
   return (
-    <div className='grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10 items-start '>
+    <LessonWrapper>
       <Suspense>{player}</Suspense>
       <Suspense>{outline}</Suspense>
       {children}
-    </div>
+    </LessonWrapper>
   );
 };
 

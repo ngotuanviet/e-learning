@@ -218,7 +218,7 @@ const CourseUpdateContent = ({ course }: { course: ICourseUpdateParams | undefin
                               </div>
                             </AccordionTrigger>
                             <AccordionContent>
-                              <LessonItemUpdate lesson={lesson} />
+                              <LessonItemUpdate lesson={lesson} courseSlug={course?.slug} />
                             </AccordionContent>
                           </AccordionItem>
                         </Accordion>

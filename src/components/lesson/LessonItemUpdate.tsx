@@ -20,6 +20,7 @@ import { toast } from 'react-toastify'
 import { useEffect, useRef } from 'react';
 import { editorOptions } from '@/constants';
 import { useTheme } from 'next-themes';
+import VideoUploadR2 from '@/components/common/VideoUploadR2';
 const formSchema = z.object({
   title: z.string(),
   slug: z.string().optional(),
@@ -28,7 +29,13 @@ const formSchema = z.object({
   content: z.string().optional()
 })
 
-const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
+const LessonItemUpdate = ({
+  lesson,
+  courseSlug,
+}: {
+  lesson: ILesson;
+  courseSlug?: string;
+}) => {
   const editorRef = useRef("")
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -159,7 +166,17 @@ const LessonItemUpdate = ({ lesson }: { lesson: ILesson }) => {
             )}
 
           />
-          <div></div>
+          <div className="flex flex-col justify-end pb-1">
+            <FieldLabel className="text-xs text-muted-foreground mb-2">
+              Hoặc tải trực tiếp video lên Cloudflare R2:
+            </FieldLabel>
+            <VideoUploadR2
+              value={form.watch('video_url')}
+              folder={`courses/${courseSlug || 'course'}/lessons/${lesson.slug || lesson._id}`}
+              onChange={(url) => form.setValue('video_url', url, { shouldDirty: true })}
+              onDurationChange={(duration) => form.setValue('duration', duration, { shouldDirty: true })}
+            />
+          </div>
           <Controller
             name="content"
             control={form.control}

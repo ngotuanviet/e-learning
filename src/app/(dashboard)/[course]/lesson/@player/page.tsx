@@ -4,6 +4,7 @@ import { getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { getUserById } from '@/lib/actions/user.actions';
 import { ICourseUpdateLecture } from '@/types';
 import { auth } from '@clerk/nextjs/server';
+import { getVideoPlaybackUrl } from '@/lib/actions/r2.actions';
 
 const PlayerPage = async ({
   params,
@@ -48,14 +49,18 @@ const PlayerPage = async ({
 
   const contentLesson = lessonCurrent.content;
   const url = `/${course}/lesson?slug=${slug}`;
+  const playableVideoUrl = await getVideoPlaybackUrl(lessonCurrent?.video_url || '');
 
   return (
     <LessonLeft
+      lessonId={String(lessonCurrent._id)}
+      courseId={courseId}
       title={lessonCurrent?.title}
       prevLesson={prevLesson}
       nextLesson={nextLesson}
       course={course}
       videoId={videoId}
+      videoUrl={playableVideoUrl}
       contentLesson={contentLesson}
       url={url}
     />

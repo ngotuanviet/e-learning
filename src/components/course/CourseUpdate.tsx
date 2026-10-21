@@ -34,6 +34,7 @@ import { courseLevel, courseStatus } from "@/constants"
 import IconAdd from "@/components/icon/IconAdd"
 import { UploadButton } from "@/utils/uploadthing";
 import Image from "next/image"
+import VideoUploadR2 from "@/components/common/VideoUploadR2";
 
 
 const formSchema = z.object({
@@ -107,6 +108,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourseUpdatePar
     } catch (error) {
       console.log(error);
 
+    
     } finally {
       setIsSubmitting(false)
     }
@@ -275,19 +277,19 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourseUpdatePar
               control={form.control}
               name="intro_url"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Youtube URL</FormLabel>
+                <FormItem className="space-y-3">
+                  <FormLabel>Video giới thiệu khoá học</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="https://youtube.com"
-
+                      placeholder="Dán link YouTube hoặc tải video trực tiếp lên R2 bên dưới"
                       {...field}
-                      onChange={(e) => {
-                        field.onChange(e)
-
-                      }}
                     />
                   </FormControl>
+                  <VideoUploadR2
+                    folder={`courses/${course?.slug || slug || 'course'}/intro`}
+                    value={field.value}
+                    onChange={(url: string) => field.onChange(url)}
+                  />
                   <FormMessage />
                 </FormItem>
               )}

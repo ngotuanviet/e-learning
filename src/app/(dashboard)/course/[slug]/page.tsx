@@ -17,6 +17,7 @@ import { cn } from 'cn'
 import { ICourseUpdateLecture } from '@/types'
 import LessonItem from '@/components/lesson/LessonItem'
 import LessonContent from '@/components/lesson/LessonContent'
+import { getVideoPlaybackUrl } from '@/lib/actions/r2.actions'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
@@ -24,20 +25,38 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   if (!res.success) return null
   if (res.course?.status !== ECourseStatus.APPROVED) return <PageNotFound />
   const lectures = res.course.lectures
-  const videoId = res.course?.intro_url.split("v=")[1];
+  const introUrl = await getVideoPlaybackUrl(res.course?.intro_url || "");
+  const youtubeMatch = introUrl.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|[?&]v=)([^#&?]*).*/);
+  const youtubeId = youtubeMatch && youtubeMatch[2].length === 11 ? youtubeMatch[2] : null;
+  const isDirectVideo = !youtubeId && Boolean(introUrl.includes(".mp4") || introUrl.includes(".webm") || introUrl.includes("r2.dev") || introUrl.includes("r2.cloudflarestorage.com") || introUrl.includes("/videos/"));
   return (
     <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
       <div>
-        <div className='relative aspect-video mb-5'>
-          {
-            res.course?.info ?
-
-              <iframe className='w-full h-full rounded-lg' src={`https://www.youtube.com/embed/${videoId}`} title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ></iframe>
-
-              :
-              <Image alt='' fill className='  w-full h-full rounded-lg object-cover' loading="eager" src={res.course?.image || ''} />
-          }
-
+        <div className='relative aspect-video mb-5 overflow-hidden rounded-lg bg-black'>
+          {isDirectVideo ? (
+            <video
+              className='w-full h-full rounded-lg object-contain'
+              controls
+              playsInline
+              src={introUrl}
+            />
+          ) : youtubeId ? (
+            <iframe
+              className='w-full h-full rounded-lg'
+              src={`https://www.youtube.com/embed/${youtubeId}?rel=0`}
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          ) : (
+            <Image
+              alt={res.course?.title || ''}
+              fill
+              className='w-full h-full rounded-lg object-cover'
+              loading="eager"
+              src={res.course?.image || ''}
+            />
+          )}
         </div>
         <h1 className='font-bold text-3xl mb-5'>{res.course?.title}</h1>
 
