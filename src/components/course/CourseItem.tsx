@@ -24,7 +24,7 @@ const CourseItem = ({ data, cta, url }: { data: ICourse, cta?: string, url?: str
     <div className="bg-white dark:bg-grayDarker dark:border-gray-100/10 rounded-2xl border border-gray-100 p-4 flex flex-col ">
       <Link href={`/course/${data.slug}`} className='block h-60 relative'>
         {/* Nếu để fill thì image sẽ thành absolute */}
-        <Image loading="eager" src={data.image} width={400} height={300} sizes='@media (min-width: 640px) 300px, 100vw' className='w-full h-full object-cover rounded-lg' alt='ảnh' />
+        <Image loading="eager" src={data.image || './vercel.svg'} width={400} height={300} sizes='@media (min-width: 640px) 300px, 100vw' className='w-full h-full object-cover rounded-lg' alt='ảnh' />
         {/* <span className='absolute bg-red-500 inline-block px-3 py-1 rounded-full top-3 right-3 z-10 text-white font-medium bg-green-500'>New</span> */}
       </Link>
       <div className="pt-4 flex flex-col flex-1">

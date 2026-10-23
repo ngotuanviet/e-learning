@@ -1,9 +1,10 @@
 'use server';
 
-import { ICourse } from "@/app/database/course.model";
+import Course, { ICourse } from "@/app/database/course.model";
 import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateUserParams } from "@/types";
+import { ECourseStatus } from "@/types/enums";
 import { auth } from "@clerk/nextjs/server";
 
 export default async function createUser(params: TCreateUserParams): Promise<{ success: boolean; user: TCreateUserParams | undefined }> {
@@ -46,7 +47,11 @@ export const getUserCourses = async (): Promise<{ success: boolean; message?: st
   try {
     await connectMongo();
     const { userId } = await auth();
-    const findUser = await User.findOne({ clerkId: userId }).populate("courses").lean();
+    const findUser = await User.findOne({ clerkId: userId }).populate({
+      path: "courses", model: Course, match: {
+        status: ECourseStatus.APPROVED
+      }
+    }).lean();
     if (!findUser) return {
       success: true,
       message: "Không có khoá học nào",

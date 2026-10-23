@@ -3,12 +3,32 @@ import Course, { ICourse } from "@/app/database/course.model";
 import Lecture from "@/app/database/lecture.model";
 import Lesson from "@/app/database/lesson.model";
 import { connectMongo } from "@/lib/mongoose";
-import { ICourseUpdateParams, IUpdateLectureParams, TCreateCourseParams, TUpdateCourseParams } from "@/types";
+import { ICourseUpdateParams, TCreateCourseParams, TGetAllCourseParams, TUpdateCourseParams } from "@/types";
+import { ECourseStatus } from "@/types/enums";
+import { QueryFilter } from "mongoose";
 import { revalidatePath } from "next/cache";
-export async function getCourseAll(): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+
+export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
   try {
     await connectMongo();
-    const course = await Course.find({ _destroy: false }).lean();
+    const { page = 1, limit = 10, search } = params || {};
+    const skip = (page - 1) * limit;
+    const query: QueryFilter<typeof Course> = {};
+
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { slug: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    query.status = ECourseStatus.APPROVED
+
+    const course = await Course.find({ _destroy: false, ...query })
+      .skip(skip)
+      .limit(limit)
+      .sort({ created_at: -1 })
+      .lean();
 
     if (!course) {
       return {
@@ -30,7 +50,50 @@ export async function getCourseAll(): Promise<{ success: boolean; message?: stri
     };
   }
 }
+export async function getCourseAll(params: TGetAllCourseParams = {}): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+  try {
+    await connectMongo();
+    const { page = 1, limit = 10, search, status } = params || {};
+    const skip = (page - 1) * limit;
+    const query: QueryFilter<typeof Course> = {};
 
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { slug: { $regex: search, $options: "i" } },
+      ];
+    }
+    if (status) {
+      query.status = status
+    }
+
+
+    const course = await Course.find({ _destroy: false, ...query })
+      .skip(skip)
+      .limit(limit)
+      .sort({ created_at: -1 })
+      .lean();
+
+    if (!course) {
+      return {
+        success: false,
+        message: "Course not found",
+        course: [],
+      };
+    }
+    return {
+      success: true,
+      course: JSON.parse(JSON.stringify(course)),
+    };
+  } catch (error) {
+    console.error("Error fetching courses:", error);
+    return {
+      success: false,
+      message: "Failed to fetch courses",
+      course: [],
+    };
+  }
+}
 export async function createCourse(courseData: TCreateCourseParams): Promise<{ success: boolean; message?: string; course: TCreateCourseParams | undefined }> {
   try {
     await connectMongo();

@@ -44,17 +44,17 @@ export const courseStatus: {
     {
       title: "Đã duyệt",
       value: ECourseStatus.APPROVED,
-      className: 'text-green-500 bg-green-500/10'
+      className: 'text-green-500 bg-green-500/10 cursor-pointer'
     },
     {
       title: "Chờ duyệt",
       value: ECourseStatus.PENDING,
-      className: 'text-orange-500 bg-orange-500/10'
+      className: 'text-orange-500 bg-orange-500/10 cursor-pointer'
     },
     {
       title: "Từ chối",
       value: ECourseStatus.REJECTED,
-      className: 'text-red-500 bg-red-500/10'
+      className: 'text-red-500 bg-red-500/10 cursor-pointer'
     },
   ];
 
@@ -88,7 +88,7 @@ export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
   level: 'border border-current rounded-md font-medium px-3 py-1 text-sm',
   action: 'size-10 rounded-md border border-gray-200 flex items-center justify-center p-2 text-gray-500 bg-green-100 hover:bg-white dark:border-gray-200/15 dark:bg-transparent borderDarkMode dark:hover:bg-gray-500/15  cursor-pointer',
-  paginationButton: 'size-10 rounded-md borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary transition-all hover:text-primary',
+  paginationButton: 'size-10 rounded-md borderDarkMode bgDarkMode border flex items-center justify-center hover:border-primary transition-all hover:text-primary p-2.5',
   btnPrimary: 'flex items-center justify-center w-full mt-10 rounded-lg text-white font-bold bg-primary h-12 button-primary'
 }
 export const editorOptions = (field: any, theme: any) => ({

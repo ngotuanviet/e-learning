@@ -27,7 +27,9 @@ export type TCreateCourseParams = {
   slug?: string,
   author: string,
 }
-
+export type TGetAllCourseParams = {
+  page?: number, limit?: number, search?: string, status?: ECourseStatus
+}
 export type TUpdateCourseParams = {
   slug: string, // Partial sẽ biến thành ko bắt buộc, có thể update 1 số trường hoặc tất cả
   updateData: Partial<ICourse>,

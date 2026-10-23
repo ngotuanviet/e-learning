@@ -2,10 +2,10 @@ import { ICourse } from '@/app/database/course.model';
 import CourseGrid from '@/components/common/CourseGrid'
 import CourseItem from '@/components/course/CourseItem'
 import Heading from '@/components/common/Heading'
-import { getCourseAll } from '@/lib/actions/course.actions';
+import { getCourseAllPublic } from '@/lib/actions/course.actions';
 
 const page = async () => {
-  const res = await getCourseAll() || [];
+  const res = await getCourseAllPublic() || [];
 
   if (!res.success) return null;
 
