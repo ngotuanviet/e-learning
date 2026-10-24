@@ -18,17 +18,26 @@ import { ICourseUpdateLecture } from '@/types'
 import LessonItem from '@/components/lesson/LessonItem'
 import LessonContent from '@/components/lesson/LessonContent'
 import { getVideoPlaybackUrl } from '@/lib/actions/r2.actions'
+import { auth } from '@clerk/nextjs/server'
+import { getUserById } from '@/lib/actions/user.actions'
+import ButtonEnroll from '@/app/(dashboard)/course/[slug]/ButtonEnroll'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
   const res = await getCourseBySlug(slug)
   if (!res.success) return null
   if (res.course?.status !== ECourseStatus.APPROVED) return <PageNotFound />
+  const course = res.course
   const lectures = res.course.lectures
-  const introUrl = await getVideoPlaybackUrl(res.course?.intro_url || "");
+
+  const introUrl = await getVideoPlaybackUrl(course?.intro_url || "");
   const youtubeMatch = introUrl.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|[?&]v=)([^#&?]*).*/);
   const youtubeId = youtubeMatch && youtubeMatch[2].length === 11 ? youtubeMatch[2] : null;
   const isDirectVideo = !youtubeId && Boolean(introUrl.includes(".mp4") || introUrl.includes(".webm") || introUrl.includes("r2.dev") || introUrl.includes("r2.cloudflarestorage.com") || introUrl.includes("/videos/"));
+  const { userId } = await auth();
+  const findUser = await getUserById(userId || "")
+
+
   return (
     <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
       <div>
@@ -58,20 +67,20 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
             />
           )}
         </div>
-        <h1 className='font-bold text-3xl mb-5'>{res.course?.title}</h1>
+        <h1 className='font-bold text-3xl mb-5'>{course?.title}</h1>
 
         <BoxSection title='Mô tả' >
-          <div className='mb-1 leading-normal'> {res.course?.description}</div></BoxSection>
+          <div className='mb-1 leading-normal'> {course?.description}</div></BoxSection>
         <BoxSection title='Thông tin' >
           <div className='grid grid-cols-4 gap-5 mb-10'>
             <BoxInfo title='Bài học '>
               100
             </BoxInfo>
             <BoxInfo title='Lượt xem '>
-              {res.course?.views.toLocaleString()}
+              {course?.views.toLocaleString()}
             </BoxInfo>
             <BoxInfo title='Trình độ '>
-              {courseLevelTitle[res.course?.level]}
+              {courseLevelTitle[course.level]}
             </BoxInfo>
             <BoxInfo title='Thời lượng '>
               100h45p
@@ -117,10 +126,10 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
         <div className="bg-white dark:bg-grayDarker rounded-lg p-5">
           <div className="flex items-center gap-2 mb-3">
             <strong className="text-primary text-xl font-bold">
-              {res.course?.sale_price.toLocaleString()}đ
+              {course.sale_price.toLocaleString()}đ
             </strong>
             <span className="text-gray-400 line-through text-sm">
-              {res.course?.price.toLocaleString()}đ
+              {course.price.toLocaleString()}đ
             </span>
             <span className="ml-auto inline-block py-1 px-3 rounded-lg bg-primary/10 text-primary font-semibold  text-sm">{Math.floor(((res.course?.price ?? 0) / (res.course?.sale_price ?? 0)) * 100) || 0} %</span>
           </div>
@@ -143,9 +152,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
               <span>Tài liệu kèm theo</span>
             </li>
           </ul>
-          <Button variant={'primary'} className={'w-full'}>
-            Mua khoá học
-          </Button>
+          <ButtonEnroll user={JSON.parse(JSON.stringify(findUser.user))} courseId={course._id} amount={course.sale_price} />
         </div>
       </div>
     </div >

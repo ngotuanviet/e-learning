@@ -22,4 +22,9 @@ enum ELectureType {
   VIDEO = "VIDEO",
   TEXT = "TEXT",
 }
-export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType };
+enum EOrderStatus {
+  PENDING = "PENDING",
+  COMPLETED = "COMPLETED",
+  CANCELED = "CANCELED"
+}
+export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus };

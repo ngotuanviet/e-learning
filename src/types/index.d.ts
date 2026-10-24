@@ -1,6 +1,7 @@
 import { ICourse } from '@/app/database/course.model';
 import { ILecture } from '@/app/database/lecture.model';
 import { ILesson } from '@/app/database/lesson.model';
+import { EOrderStatus } from '@/types/enums';
 export type TActiveLinkProps = {
   url: string,
   children: React.ReactNode
@@ -90,4 +91,15 @@ export type TCreateHistoryParams = {
   lesson: string,
   checked: boolean,
   path: string
+}
+// Order
+export type TCreateOrderParams = {
+  user: string,
+  course: string,
+  amount?: number,
+  coupon?: string,
+  code?: string,
+  total?: number,
+  discount?: string,
+  status: EOrderStatus,
 }
