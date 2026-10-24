@@ -1,7 +1,7 @@
 import { IconExplore, IconPlay, IconOrder, IconStudy, IconUsers, IconComment } from "@/components/icon";
 
 import { TMenuItem } from "@/types";
-import { ECourseLevel, ECourseStatus } from "@/types/enums";
+import { ECourseLevel, ECourseStatus, EOrderStatus } from "@/types/enums";
 
 
 export const menuItemData: TMenuItem[] = [
@@ -84,6 +84,28 @@ export const courseLevelTitle: Record<ECourseLevel, string> = {
   [ECourseLevel.INTERMEDIATE]: "Trung bình",
   [ECourseLevel.ADVANCED]: "Khó"
 }
+export const orderStatus: {
+  title: string;
+  value: EOrderStatus;
+  className?: string;
+}[] = [
+  {
+    title: "Đã duyệt",
+    value: EOrderStatus.COMPLETED,
+    className: "text-green-500 bg-green-500/10 cursor-pointer",
+  },
+  {
+    title: "Chờ duyệt",
+    value: EOrderStatus.PENDING,
+    className: "text-orange-500 bg-orange-500/10 cursor-pointer",
+  },
+  {
+    title: "Từ chối",
+    value: EOrderStatus.CANCELED,
+    className: "text-red-500 bg-red-500/10 cursor-pointer",
+  },
+];
+
 export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
   level: 'border border-current rounded-md font-medium px-3 py-1 text-sm',

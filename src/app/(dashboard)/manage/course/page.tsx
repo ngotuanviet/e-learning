@@ -12,8 +12,7 @@ const PageCourse = async ({ searchParams }: {
 }
 ) => {
   const { page, search, status } = await searchParams
-  const filterStatus = status ? status : undefined
-  const res = await getCourseAll({ page: page || 1, limit: 10, search: search || "", status: filterStatus })
+  const res = await getCourseAll({ page: page || 1, limit: 10, search: search || "", status: status || ECourseStatus.APPROVED })
   if (!res.success) return null
   return (
     <CourseManage course={res.course || []} />

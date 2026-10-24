@@ -1,9 +1,26 @@
-import React from 'react'
+import OrderManage from '@/components/order/OrderManage';
+import { getOrdersAll } from '@/lib/actions/order.actions';
+import { EOrderStatus } from '@/types/enums';
 
-const PageOrder = () => {
-  return (
-    <div>PageOrder</div>
-  )
+interface PageOrderProps {
+  searchParams: Promise<{
+    page?: number;
+    search?: string;
+    status?: EOrderStatus;
+  }>;
 }
 
-export default PageOrder
+const PageOrder = async ({ searchParams }: PageOrderProps) => {
+  const { page, search, status } = await searchParams;
+  const filterStatus = status ? status : undefined;
+  const res = await getOrdersAll({
+    page: page ? Number(page) : 1,
+    limit: 10,
+    search: search || '',
+    status: filterStatus,
+  });
+
+  return <OrderManage orders={res.orders || []} />;
+};
+
+export default PageOrder;

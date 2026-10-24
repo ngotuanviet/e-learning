@@ -50,10 +50,10 @@ export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Prom
     };
   }
 }
-export async function getCourseAll(params: TGetAllCourseParams = {}): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+export async function getCourseAll(params: TGetAllCourseParams): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
   try {
     await connectMongo();
-    const { page = 1, limit = 10, search, status } = params || {};
+    const { page = 1, limit = 10, search, status } = params;
     const skip = (page - 1) * limit;
     const query: QueryFilter<typeof Course> = {};
 

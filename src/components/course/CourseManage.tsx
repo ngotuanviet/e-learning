@@ -30,14 +30,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import React, { useCallback, useEffect, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import React, { useEffect, useState } from "react"
+import useQueryString from "@/hooks/useQueryString"
 import { debounce } from 'lodash'
 const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
   const [page, setPage] = useState(1)
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const { router, pathname, searchParams, createQueryString } = useQueryString()
   const currentStatus = searchParams.get('status') || ''
   // select chỉ nhập đối tượng label
   const statusItems = [
@@ -47,20 +45,6 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
       value: item.value,
     })),
   ]
-  // Get a new searchParams string by merging the current
-  // searchParams with a provided key/value pair
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString())
-      if (!value) {
-        params.delete(name)
-      } else {
-        params.set(name, value)
-      }
-      return params.toString()
-    },
-    [searchParams]
-  )
   const handleDeleteCourse = async (slug: string) => {
     Swal.fire({
       title: "Bạn có chắc không?",

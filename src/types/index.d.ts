@@ -103,3 +103,16 @@ export type TCreateOrderParams = {
   discount?: string,
   status: EOrderStatus,
 }
+
+export type TGetAllOrderParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: EOrderStatus;
+};
+
+export type TUpdateOrderParams = {
+  code: string;
+  status?: EOrderStatus;
+  path?: string;
+};

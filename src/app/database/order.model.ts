@@ -39,15 +39,15 @@ const orderSchema = new Schema<IOrder>({
   },
   course: {
     type: Schema.Types.ObjectId,
-    ref: "course"
+    ref: "Course"
   },
   user: {
     type: Schema.Types.ObjectId,
-    ref: "user"
+    ref: "User"
   },
   coupon: {
     type: Schema.Types.ObjectId,
-    ref: "coupon"
+    ref: "Coupon"
   },
   status: {
     type: String,
