@@ -14,7 +14,7 @@ import BadgeStatus from '@/components/common/BadgeStatus';
 import { commonClassNames, orderStatus } from '@/constants';
 import { cn } from 'cn';
 import { IconArrowLeft, IconArrowRight, IconCancel, IconCheck, IconDelete } from '@/components/icon';
-import { deleteOrder, updateOrderStatus } from '@/lib/actions/order.actions';
+import { updateOrderStatus } from '@/lib/actions/order.actions';
 import { EOrderStatus } from '@/types/enums';
 import { Input } from '@/components/ui/input';
 import {
@@ -84,51 +84,43 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
 
   const handleUpdateStatus = async (code: string, status: EOrderStatus) => {
     try {
-      const res = await updateOrderStatus({
-        code,
-        status,
-        path: pathname,
-      });
-      if (!res.success) {
-        toast.warning(res.message);
-        return;
+      if (status === EOrderStatus.CANCELED) {
+        Swal.fire({
+          title: 'Bạn có chắc không?',
+          text: 'Bạn muốn xoá đơn hàng này chứ!',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Đúng, hãy xoá!',
+          cancelButtonText: 'Thoát',
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            const res = await updateOrderStatus({
+              code,
+              status,
+              path: pathname,
+            })
+            if (!res.success) return toast.warning(res.message);
+            toast.success(res.message);
+          }
+        });
       }
-      toast.success(res.message);
+      if (status === EOrderStatus.COMPLETED) {
+        const res = await updateOrderStatus({
+          code,
+          status,
+          path: pathname,
+        });
+        if (!res.success) {
+          toast.warning(res.message);
+          return;
+        }
+        toast.success(res.message);
+      }
     } catch (error) {
       console.error(error);
     }
-  };
-
-  const handleToggleStatus = async (code: string, currentStatus: EOrderStatus) => {
-    const nextStatus =
-      currentStatus === EOrderStatus.PENDING
-        ? EOrderStatus.COMPLETED
-        : currentStatus === EOrderStatus.COMPLETED
-          ? EOrderStatus.CANCELED
-          : EOrderStatus.PENDING;
-    await handleUpdateStatus(code, nextStatus);
-  };
-
-  const handleDeleteOrder = async (code: string) => {
-    Swal.fire({
-      title: 'Bạn có chắc không?',
-      text: 'Bạn muốn xoá đơn hàng này chứ!',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Đúng, hãy xoá!',
-      cancelButtonText: 'Thoát',
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        const res = await deleteOrder({
-          code,
-          path: pathname,
-        });
-        if (!res.success) return toast.warning(res.message);
-        toast.success(res.message);
-      }
-    });
   };
 
   return (
@@ -209,20 +201,21 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
                   </TableCell>
                   <TableCell>
                     <span className="text-sm font-medium">
-                      {order.coupon ? (order.coupon as any)?.code : order.discount ? `${order.discount}%` : '—'}
+                      {/* {order.coupon ? (order.coupon)?.code : order.discount ? `${order.discount}%` : '—'} */}
                     </span>
                   </TableCell>
                   <TableCell>
                     <BadgeStatus
-                      onClick={() => handleToggleStatus(order.code, order.status)}
+
                       className={orderStatusItem?.className}
                     >
                       {orderStatusItem?.title || order.status}
                     </BadgeStatus>
                   </TableCell>
                   <TableCell>
+
                     <div className="flex gap-3">
-                      {order.status !== EOrderStatus.COMPLETED && (
+                      {order.status === EOrderStatus.PENDING ? (
                         <button
                           type="button"
                           title="Duyệt đơn hàng"
@@ -231,7 +224,7 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
                         >
                           <IconCheck className="size-5" />
                         </button>
-                      )}
+                      ) : null}
                       {order.status !== EOrderStatus.CANCELED && (
                         <button
                           type="button"
@@ -242,14 +235,7 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
                           <IconCancel className="size-5" />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        title="Xoá đơn hàng"
-                        onClick={() => handleDeleteOrder(order.code)}
-                        className={cn(commonClassNames.action, 'hover:text-red-500')}
-                      >
-                        <IconDelete className="size-5" />
-                      </button>
+
                     </div>
                   </TableCell>
                 </TableRow>

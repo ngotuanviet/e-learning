@@ -1,7 +1,7 @@
 'use server';
 
 import Course from "@/app/database/course.model";
-import Order from "@/app/database/order.model";
+import Order, { IOrder } from "@/app/database/order.model";
 import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateOrderParams, TGetAllOrderParams, TUpdateOrderParams } from "@/types";
@@ -30,7 +30,33 @@ export async function createOrder(params: TCreateOrderParams): Promise<{
     };
   }
 }
+export async function getOrderDetails(code: string): Promise<{ success: boolean, message?: string, order?: IOrder }> {
+  try {
+    await connectMongo();
+    const order = await Order.findOne({ code: code }).populate({
+      path: "course",
+      select: "-_id title"
+    }).populate({
+      path: "user",
+      select: "name"
+    })
+    if (!order) {
+      return {
+        success: false
+      }
+    }
+    return {
+      success: true,
+      order: JSON.parse(JSON.stringify(order))
 
+    }
+  } catch (e) {
+    console.log(e)
+    return {
+      success: false
+    }
+  }
+}
 export async function getOrdersAll(params: TGetAllOrderParams): Promise<{
   success: boolean;
   message?: string;
@@ -97,7 +123,7 @@ export async function updateOrderStatus({
     await findOrder.save();
 
     // Nếu đơn hàng được duyệt hoàn thành: cấp khóa học cho học viên
-    if (status === EOrderStatus.COMPLETED && findOrder.user && findOrder.course) {
+    if (status === EOrderStatus.COMPLETED && findOrder.user && findOrder.course && findOrder.status === EOrderStatus.PENDING) {
       await User.findByIdAndUpdate(findOrder.user, {
         $addToSet: { courses: findOrder.course },
       });
@@ -123,37 +149,6 @@ export async function updateOrderStatus({
     return {
       success: false,
       message: error?.message || "Lỗi khi cập nhật trạng thái đơn hàng",
-    };
-  }
-}
-
-export async function deleteOrder({
-  code,
-  path,
-}: {
-  code: string;
-  path?: string;
-}): Promise<{ success: boolean; message: string }> {
-  try {
-    await connectMongo();
-    const deletedOrder = await Order.findOneAndDelete({ code: code });
-    if (!deletedOrder) {
-      return { success: false, message: "Không tìm thấy đơn hàng để xóa" };
-    }
-
-    if (path) {
-      revalidatePath(path);
-    }
-
-    return {
-      success: true,
-      message: "Xoá đơn hàng thành công",
-    };
-  } catch (error: any) {
-    console.error("Error deleting order:", error);
-    return {
-      success: false,
-      message: error?.message || "Lỗi khi xoá đơn hàng",
     };
   }
 }

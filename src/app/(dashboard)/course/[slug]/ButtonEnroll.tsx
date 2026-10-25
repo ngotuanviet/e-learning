@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { createOrder } from '@/lib/actions/order.actions'
 import { EOrderStatus } from '@/types/enums'
 import { createOrderCode } from '@/utils'
+import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 type ButtonProps = {
   user: IUser | null | undefined,
@@ -11,17 +12,21 @@ type ButtonProps = {
   amount: number
 }
 const ButtonEnroll = ({ user, courseId, amount }: ButtonProps) => {
+  const router = useRouter()
   const handleEnrollCourse = async () => {
     if (!user?.username) {
       toast.error("Vui lòng đăng nhập để mua khoá học này!")
       return;
     }
     // create new order
-    const newOrder = await createOrder({ code: createOrderCode(), user: user._id, course: courseId, total: amount, amount: amount, status: EOrderStatus.PENDING })
-    if (!newOrder.success) {
-      toast.error(newOrder.message)
+    const res = await createOrder({ code: createOrderCode(), user: user._id, course: courseId, total: amount, amount: amount, status: EOrderStatus.PENDING })
+    if (!res.success) {
+      toast.error(res.message)
     }
-    toast.success(newOrder.message)
+    if (res?.order?.code) {
+      router.push(`/order/${res.order.code}`)
+    }
+    toast.success(res.message)
   }
   return (
     <Button variant={'primary'} className={'w-full'} onClick={handleEnrollCourse}>

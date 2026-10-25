@@ -89,22 +89,22 @@ export const orderStatus: {
   value: EOrderStatus;
   className?: string;
 }[] = [
-  {
-    title: "Đã duyệt",
-    value: EOrderStatus.COMPLETED,
-    className: "text-green-500 bg-green-500/10 cursor-pointer",
-  },
-  {
-    title: "Chờ duyệt",
-    value: EOrderStatus.PENDING,
-    className: "text-orange-500 bg-orange-500/10 cursor-pointer",
-  },
-  {
-    title: "Từ chối",
-    value: EOrderStatus.CANCELED,
-    className: "text-red-500 bg-red-500/10 cursor-pointer",
-  },
-];
+    {
+      title: "Đã duyệt",
+      value: EOrderStatus.COMPLETED,
+      className: "text-green-500 bg-green-500/10",
+    },
+    {
+      title: "Chờ duyệt",
+      value: EOrderStatus.PENDING,
+      className: "text-orange-500 bg-orange-500/10 ",
+    },
+    {
+      title: "Từ chối",
+      value: EOrderStatus.CANCELED,
+      className: "text-red-500 bg-red-500/10 ",
+    },
+  ];
 
 export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
