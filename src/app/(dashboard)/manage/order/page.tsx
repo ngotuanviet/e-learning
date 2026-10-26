@@ -20,7 +20,7 @@ const PageOrder = async ({ searchParams }: PageOrderProps) => {
     status: filterStatus,
   });
 
-  return <OrderManage orders={res.orders || []} />;
+  return <OrderManage orders={res.orders || []} total={res.total || 0} />;
 };
 
 export default PageOrder;

@@ -2,6 +2,7 @@ import { ICourse } from '@/app/database/course.model';
 import { ILecture } from '@/app/database/lecture.model';
 import { ILesson } from '@/app/database/lesson.model';
 import { EOrderStatus } from '@/types/enums';
+import { Schema } from 'mongoose';
 export type TActiveLinkProps = {
   url: string,
   children: React.ReactNode
@@ -115,4 +116,22 @@ export type TUpdateOrderParams = {
   code: string;
   status?: EOrderStatus;
   path?: string;
+};
+
+// Coupon
+export type TGetAllCouponParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+};
+export type TCreateCouponParams = {
+  title: string;
+  code: string;
+  type: ECouponType;
+  value: number;
+  active: boolean;
+  start_date?: Date | undefined;
+  end_date?: Date | undefined;
+  limit?: number | undefined;
+  courses?: string | undefined;
 };

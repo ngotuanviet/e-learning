@@ -18,7 +18,6 @@ import Swal from 'sweetalert2'
 import { deleteCourse } from "@/lib/actions/course.actions"
 import { toast } from "react-toastify"
 import { ECourseStatus } from "@/types/enums"
-import { fa } from "zod/v4/locales"
 import { Input } from "@/components/ui/input"
 
 import {
@@ -33,9 +32,16 @@ import {
 import React, { useEffect, useState } from "react"
 import useQueryString from "@/hooks/useQueryString"
 import { debounce } from 'lodash'
-const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
-  const [page, setPage] = useState(1)
+import { TableAction, TableActionItem } from "@/components/common"
+interface CourseManageProps {
+  course?: ICourse[] | [];
+  total?: number;
+}
+
+const CourseManage = ({ course = [], total = 0 }: CourseManageProps) => {
   const { router, pathname, searchParams, createQueryString } = useQueryString()
+  const [page, setPage] = useState(Number(searchParams.get('page')) || 1)
+
   const currentStatus = searchParams.get('status') || ''
   // select chỉ nhập đối tượng label
   const statusItems = [
@@ -100,10 +106,11 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
     router.push(pathname + '?' + createQueryString('page', page.toString()))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page])
+  const isLastPage = total ? page * 10 >= total : course.length < 10;
   const handleChangePage = (type: "prev" | "next") => {
     if (type === "prev" && page === 1) return
     if (type === "prev") setPage(page - 1)
-    if (type === "next") setPage(page + 1)
+    if (type === "next" && !isLastPage) setPage(page + 1)
 
 
   }
@@ -204,23 +211,13 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
 
                     }
                   </TableCell>
-                  <TableCell className="" >
-                    <div className="flex  gap-3">
-                      <Link href={`/manage/course/update-content?slug=${c.slug}`} className={cn(commonClassNames.action)}>
-                        <IconStudy className='size-5' />
-                      </Link>
-                      <Link href={`/course/${c.slug}`} target='_blank' className={cn(commonClassNames.action)}>
-                        <IconEye className='size-5' />
-                      </Link>
-                      <Link href={`/manage/course/update?slug=${c.slug}`} className={cn(commonClassNames.action)}>
-                        <IconEdit className='size-5' />
-                      </Link>
-                      <button onClick={() => handleDeleteCourse(c.slug)} className={cn(commonClassNames.action)}>
-                        <IconDelete className='size-5' />
-                      </button>
-
-
-                    </div>
+                  <TableCell>
+                    <TableAction>
+                      <TableActionItem type="study" url={`/manage/course/update-content?slug=${c.slug}`} />
+                      <TableActionItem type="view" url={`/course/${c.slug}`} />
+                      <TableActionItem type="edit" url={`/manage/course/update?slug=${c.slug}`} />
+                      <TableActionItem type="delete" onClick={() => handleDeleteCourse(c.slug)} />
+                    </TableAction>
                   </TableCell>
                 </TableRow>
 
@@ -234,10 +231,24 @@ const CourseManage = ({ course }: { course: ICourse[] | [] }) => {
 
       </Table>
       <div className="flex justify-end gap-3 mt-5">
-        <button className={commonClassNames.paginationButton} onClick={() => handleChangePage("prev")}>
+        <button
+          disabled={page <= 1}
+          className={cn(
+            commonClassNames.paginationButton,
+            page <= 1 && "opacity-50 cursor-not-allowed"
+          )}
+          onClick={() => handleChangePage("prev")}
+        >
           <IconArrowLeft className="size-4" />
         </button>
-        <button className={commonClassNames.paginationButton} onClick={() => handleChangePage("next")}>
+        <button
+          disabled={isLastPage}
+          className={cn(
+            commonClassNames.paginationButton,
+            isLastPage && "opacity-50 cursor-not-allowed"
+          )}
+          onClick={() => handleChangePage("next")}
+        >
           <IconArrowRight className="size-4" />
         </button>
       </div>

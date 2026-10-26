@@ -2,7 +2,6 @@ import CourseManage from '@/components/course/CourseManage'
 import { getCourseAll } from '@/lib/actions/course.actions'
 import { ECourseStatus } from '@/types/enums'
 
-
 const PageCourse = async ({ searchParams }: {
   searchParams: Promise<{
     page?: number,
@@ -15,7 +14,7 @@ const PageCourse = async ({ searchParams }: {
   const res = await getCourseAll({ page: page || 1, limit: 10, search: search || "", status: status || ECourseStatus.APPROVED })
   if (!res.success) return null
   return (
-    <CourseManage course={res.course || []} />
+    <CourseManage course={res.course || []} total={res.total || 0} />
   )
 }
 

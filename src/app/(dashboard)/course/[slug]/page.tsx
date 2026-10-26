@@ -21,6 +21,8 @@ import { getVideoPlaybackUrl } from '@/lib/actions/r2.actions'
 import { auth } from '@clerk/nextjs/server'
 import { getUserById } from '@/lib/actions/user.actions'
 import ButtonEnroll from '@/app/(dashboard)/course/[slug]/ButtonEnroll'
+import CourseWidget from '@/app/(dashboard)/course/[slug]/CourseWidget'
+import AlreadyEnroll from '@/app/(dashboard)/course/[slug]/AlreadyEnroll'
 
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
@@ -59,11 +61,11 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
             />
           ) : (
             <Image
-              alt={res.course?.title || ''}
+              alt={course?.title || ''}
               fill
               className='w-full h-full rounded-lg object-cover'
               loading="eager"
-              src={res.course?.image || ''}
+              src={course?.image || ''}
             />
           )}
         </div>
@@ -123,37 +125,12 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
 
       </div>
       <div>
-        <div className="bg-white dark:bg-grayDarker rounded-lg p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <strong className="text-primary text-xl font-bold">
-              {course.sale_price.toLocaleString()}đ
-            </strong>
-            <span className="text-gray-400 line-through text-sm">
-              {course.price.toLocaleString()}đ
-            </span>
-            <span className="ml-auto inline-block py-1 px-3 rounded-lg bg-primary/10 text-primary font-semibold  text-sm">{Math.floor(((res.course?.price ?? 0) / (res.course?.sale_price ?? 0)) * 100) || 0} %</span>
-          </div>
-          <h3 className='font-bold  mb-2 text-xl '>Khoá học bao gồm có</h3>
-          <ul className="mb-5 flex flex-col gap-2 text-sm text-slate-500">
-            <li className='flex items-center gap-2'>
-              <IconPlay className='size-4' />
-              <span>30h học</span>
-            </li>
-            <li className='flex items-center gap-2'>
-              <IconPlay className='size-4' />
-              <span>Video fullHD</span>
-            </li>
-            <li className='flex items-center gap-2'>
-              <IconUsers className='size-4' />
-              <span>Có nhóm hỗ trợ</span>
-            </li>
-            <li className='flex items-center gap-2'>
-              <IconStudy className='size-4' />
-              <span>Tài liệu kèm theo</span>
-            </li>
-          </ul>
-          <ButtonEnroll user={JSON.parse(JSON.stringify(findUser.user))} courseId={course._id} amount={course.sale_price} />
-        </div>
+        {
+          findUser.user?.courses?.includes(course._id) ? (<>
+            <AlreadyEnroll />
+          </>) : <CourseWidget course={course} user={findUser?.user} />
+        }
+
       </div>
     </div >
   )

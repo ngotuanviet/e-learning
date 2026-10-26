@@ -8,7 +8,7 @@ import { ECourseStatus } from "@/types/enums";
 import { QueryFilter } from "mongoose";
 import { revalidatePath } from "next/cache";
 
-export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Promise<{ success: boolean; message?: string; course: ICourse[]; total?: number }> {
   try {
     await connectMongo();
     const { page = 1, limit = 10, search } = params || {};
@@ -24,6 +24,7 @@ export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Prom
 
     query.status = ECourseStatus.APPROVED
 
+    const total = await Course.countDocuments({ _destroy: false, ...query });
     const course = await Course.find({ _destroy: false, ...query })
       .skip(skip)
       .limit(limit)
@@ -40,6 +41,7 @@ export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Prom
     return {
       success: true,
       course: JSON.parse(JSON.stringify(course)),
+      total,
     };
   } catch (error) {
     console.error("Error fetching courses:", error);
@@ -50,7 +52,7 @@ export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Prom
     };
   }
 }
-export async function getCourseAll(params: TGetAllCourseParams): Promise<{ success: boolean; message?: string; course: ICourse[] }> {
+export async function getCourseAll(params: TGetAllCourseParams): Promise<{ success: boolean; message?: string; course: ICourse[]; total?: number }> {
   try {
     await connectMongo();
     const { page = 1, limit = 10, search, status } = params;
@@ -68,6 +70,7 @@ export async function getCourseAll(params: TGetAllCourseParams): Promise<{ succe
     }
 
 
+    const total = await Course.countDocuments({ _destroy: false, ...query });
     const course = await Course.find({ _destroy: false, ...query })
       .skip(skip)
       .limit(limit)
@@ -84,6 +87,7 @@ export async function getCourseAll(params: TGetAllCourseParams): Promise<{ succe
     return {
       success: true,
       course: JSON.parse(JSON.stringify(course)),
+      total,
     };
   } catch (error) {
     console.error("Error fetching courses:", error);
@@ -120,7 +124,7 @@ export async function createCourse(courseData: TCreateCourseParams): Promise<{ s
     };
   }
 }
-export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourseUpdateParams | undefined }> {
+export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourseUpdateParams | undefined; total?: number; }> {
   try {
     await connectMongo();
     const course = await Course.findOne({ slug, _destroy: false }).populate({
@@ -148,6 +152,7 @@ export async function getCourseBySlug(slug: string): Promise<{ success: boolean;
     } return {
       success: true,
       course: JSON.parse(JSON.stringify(course)),
+
     };
   } catch (error) {
     console.error("Error fetching course by slug:", error);

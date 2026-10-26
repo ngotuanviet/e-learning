@@ -27,4 +27,9 @@ enum EOrderStatus {
   COMPLETED = "COMPLETED",
   CANCELED = "CANCELED"
 }
-export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus };
+enum ECouponType {
+  PERCENT = "PERCENT",
+  AMOUNT = "AMOUNT"
+}
+
+export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus, ECouponType };

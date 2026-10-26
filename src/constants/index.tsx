@@ -1,7 +1,8 @@
 import { IconExplore, IconPlay, IconOrder, IconStudy, IconUsers, IconComment } from "@/components/icon";
 
 import { TMenuItem } from "@/types";
-import { ECourseLevel, ECourseStatus, EOrderStatus } from "@/types/enums";
+import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus } from "@/types/enums";
+import { title } from "process";
 
 
 export const menuItemData: TMenuItem[] = [
@@ -23,6 +24,11 @@ export const menuItemData: TMenuItem[] = [
     name: 'Quản lý thành viên',
     url: '/manage/member',
     icon: <IconUsers className="size-5" />
+  },
+  {
+    name: 'Quản lý mã giảm giá',
+    url: '/manage/coupon',
+    icon: <IconOrder className="size-5" />
   },
   {
     name: 'Quản lý đơn hàng',
@@ -106,6 +112,19 @@ export const orderStatus: {
     },
   ];
 
+export const couponTypes: {
+  title: string;
+  value: ECouponType;
+}[] = [
+    {
+      title: "Phần trăm",
+      value: ECouponType.PERCENT,
+    },
+    {
+      title: "Số Tiền",
+      value: ECouponType.AMOUNT,
+    }
+  ]
 export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
   level: 'border border-current rounded-md font-medium px-3 py-1 text-sm',

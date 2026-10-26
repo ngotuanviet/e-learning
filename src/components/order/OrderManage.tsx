@@ -49,9 +49,15 @@ interface OrderManageProps {
   }
 }
 
-const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
-  const [page, setPage] = useState(1);
+const OrderManage = ({
+  orders,
+  total = 0,
+}: {
+  orders: OrderManageProps[];
+  total?: number;
+}) => {
   const { router, pathname, searchParams, createQueryString } = useQueryString();
+  const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
 
   const currentStatus = searchParams.get('status') || '';
 
@@ -68,10 +74,11 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
+  const isLastPage = total ? page * 10 >= total : orders.length < 10;
   const handleChangePage = (type: 'prev' | 'next') => {
     if (type === 'prev' && page === 1) return;
     if (type === 'prev') setPage(page - 1);
-    if (type === 'next') setPage(page + 1);
+    if (type === 'next' && !isLastPage) setPage(page + 1);
   };
 
   const handleSelectStatus = (status: EOrderStatus) => {
@@ -246,13 +253,21 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
 
       <div className="flex justify-end gap-3 mt-5">
         <button
-          className={commonClassNames.paginationButton}
+          disabled={page <= 1}
+          className={cn(
+            commonClassNames.paginationButton,
+            page <= 1 && 'opacity-50 cursor-not-allowed'
+          )}
           onClick={() => handleChangePage('prev')}
         >
           <IconArrowLeft className="size-4" />
         </button>
         <button
-          className={commonClassNames.paginationButton}
+          disabled={isLastPage}
+          className={cn(
+            commonClassNames.paginationButton,
+            isLastPage && 'opacity-50 cursor-not-allowed'
+          )}
           onClick={() => handleChangePage('next')}
         >
           <IconArrowRight className="size-4" />
@@ -263,4 +278,5 @@ const OrderManage = ({ orders, }: { orders: OrderManageProps[] }) => {
 };
 
 export default OrderManage;
+
 
