@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/popover"
 
 interface DatePickerProps {
-  date?: Date
+  date?: Date | string
   setDate?: (date?: Date) => void
   placeholder?: string
   className?: string
@@ -27,19 +27,27 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
 
+  const parsedDate = React.useMemo(() => {
+    if (!date) return undefined
+    const d = typeof date === "string" ? new Date(date) : date
+    return isNaN(d.getTime()) ? undefined : d
+  }, [date])
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         type="button"
         className={cn(
           "flex w-full items-center justify-center font-normal h-12 rounded-md px-3 text-sm border border-gray-200 focus:border-primary! transition-all dark:border-gray-200/10 bg-white dark:bg-grayDarker cursor-pointer outline-none gap-2 hover:border-gray-300 dark:hover:border-gray-700",
-          !date && "text-muted-foreground",
+          !parsedDate && "text-muted-foreground",
           className
         )}
       >
         <CalendarIcon className="size-4 shrink-0 text-slate-500" />
-        {date ? (
-          <span className="text-foreground font-medium">{format(date, "dd/MM/yyyy", { locale: vi })}</span>
+        {parsedDate ? (
+          <span className="text-foreground font-medium">
+            {format(parsedDate, "dd/MM/yyyy", { locale: vi })}
+          </span>
         ) : (
           <span>{placeholder}</span>
         )}
@@ -51,7 +59,7 @@ export function DatePicker({
       >
         <Calendar
           mode="single"
-          selected={date}
+          selected={parsedDate}
           onSelect={(selectedDate) => {
             setDate?.(selectedDate)
             setOpen(false)

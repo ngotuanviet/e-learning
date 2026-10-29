@@ -45,7 +45,7 @@ const formSchema = z
       .min(1, { message: 'Số lượng tối đa phải lớn hơn 0' })
       .optional()
       .or(z.literal(0)),
-    courses: z.string().optional(),
+    courses: z.array(z.string()).optional(),
   })
   .refine(
     (data) => {
@@ -75,10 +75,10 @@ const formSchema = z
 type TCouponFormValues = z.infer<typeof formSchema>;
 
 interface CouponUpdateProps {
-  code: string;
+  coupon: ICoupon | undefined;
 }
 
-const CouponUpdate = ({ code }: CouponUpdateProps) => {
+const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
@@ -86,13 +86,15 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
   const form = useForm<TCouponFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: '',
-      code: '',
-      type: ECouponType.PERCENT,
-      value: 0,
-      active: true,
-      limit: 0,
-      courses: '',
+      title: coupon?.title,
+      code: coupon?.code,
+      start_date: coupon?.start_date ? new Date(coupon.start_date) : undefined,
+      end_date: coupon?.end_date ? new Date(coupon.end_date) : undefined,
+      type: coupon?.type,
+      value: coupon?.value,
+      active: coupon?.active,
+      limit: coupon?.limit,
+
     },
   });
 
@@ -116,7 +118,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
 
   return (
     <div className="pb-10">
-      <Heading className="mb-8">Tạo mới mã giảm giá</Heading>
+      <Heading className="mb-8">Cập nhật mã giảm giá</Heading>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -163,6 +165,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
                   <FormLabel className="text-sm font-semibold">Ngày bắt đầu</FormLabel>
                   <FormControl>
                     <DatePicker
+
                       date={field.value}
                       setDate={field.onChange}
                       placeholder="Pick a date"
@@ -181,6 +184,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
                   <FormLabel className="text-sm font-semibold">Ngày kết thúc</FormLabel>
                   <FormControl>
                     <DatePicker
+
                       date={field.value}
                       setDate={field.onChange}
                       placeholder="Pick a date"
@@ -233,6 +237,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
                     <Input
                       type="number"
                       placeholder={
+                        // eslint-disable-next-line react-hooks/incompatible-library
                         form.watch('type') === ECouponType.PERCENT
                           ? 'VD: 20 (%)'
                           : 'VD: 50000 (đ)'
@@ -316,7 +321,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
                   <FormControl>
                     <Input
                       type="text"
-                      placeholder="Nhập số lượng"
+                      placeholder="Nhập tên khoá học muốn áp dụng"
 
                     />
                   </FormControl>
@@ -333,7 +338,7 @@ const CouponUpdate = ({ code }: CouponUpdateProps) => {
               disabled={isSubmitting}
               variant={'primary'}
             >
-              {isSubmitting ? 'Đang tạo...' : 'Tạo mã'}
+              {isSubmitting ? 'Đang cập nhật...' : 'Cập nhật'}
             </Button>
           </div>
         </form>

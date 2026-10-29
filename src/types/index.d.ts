@@ -133,5 +133,5 @@ export type TCreateCouponParams = {
   start_date?: Date | undefined;
   end_date?: Date | undefined;
   limit?: number | undefined;
-  courses?: string | undefined;
+  courses?: string[] | undefined;
 };

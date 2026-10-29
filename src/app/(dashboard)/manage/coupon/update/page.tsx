@@ -1,10 +1,15 @@
+import PageNotFound from '@/app/not-found'
 import CouponUpdate from '@/components/coupon/CouponUpdate'
-import React from 'react'
+import { getCouponByCode } from '@/lib/actions/coupon.actions'
 
-const page = () => {
+
+const page = async ({ searchParams }: { searchParams: Promise<{ code: string }> }) => {
+  const { code } = await searchParams
+  const couponDetail = await getCouponByCode(code)
+
+  if (!couponDetail.success) return <PageNotFound />
   return (
-    <CouponUpdate code={""} />
+    <CouponUpdate coupon={couponDetail.coupon} />
   )
 }
-
 export default page
