@@ -1,8 +1,10 @@
 'use server'
 
 import Coupon, { ICoupon } from "@/app/database/coupon.model"
+import Course from "@/app/database/course.model";
 import { connectMongo } from "@/lib/mongoose"
-import { TCreateCouponParams, TGetAllCouponParams } from "@/types"
+import { TCouponParams, TCreateCouponParams, TGetAllCouponParams, TUpdateCouponParams } from "@/types"
+import { revalidatePath } from "next/cache";
 
 export async function getCoupons(params: TGetAllCouponParams = {}): Promise<{
   success: boolean;
@@ -55,22 +57,67 @@ export async function createCoupon(params: TCreateCouponParams): Promise<ICoupon
     return null
   }
 }
+export async function updateCoupon({ coupon }: TUpdateCouponParams): Promise<{ success: boolean, message?: string }> {
+  try {
+    await connectMongo()
+    const updateCoupon = await Coupon.findOneAndUpdate({ code: coupon.code }, coupon, { returnDocument: 'after' })
+    if (updateCoupon.modifiedCount === 0) {
+      return {
+        success: false,
+        message: "Mã giảm giá không tồn tại"
+      }
+    }
 
+    return {
+      success: true,
+      message: "Cập nhật mã giảm giá thanh công",
+    }
+  } catch (error) {
+    console.log(error);
+    return {
+      success: false,
+    }
+  }
+}
+export async function deleteCoupon({ params }: { params: { code: string, path: string } }): Promise<{ success: boolean, message?: string }> {
+  try {
+    await connectMongo()
+    await Coupon.deleteOne({ code: params.code })
+    revalidatePath(params.path || `/`);
+    return {
+      success: true,
+      message: "Coupon deleted successfully",
+    }
+  } catch (error) {
+
+    console.error(error);
+    return {
+      success: false,
+
+    }
+  }
+}
 export async function getCouponByCode(code: string): Promise<{
   success: boolean;
-  coupon?: ICoupon;
+  coupon: TCouponParams | undefined;
 }> {
   try {
     await connectMongo();
-    const coupon = await Coupon.findOne({ code }).lean();
-    if (!coupon) return { success: false };
+    const coupon = await Coupon.findOne({ code }).populate({
+      path: "courses",
+      model: Course,
+    }).lean();
+    if (!coupon) return {
+      success: false,
+      coupon: undefined,
+    };
     return {
       success: true,
       coupon: JSON.parse(JSON.stringify(coupon)),
     };
   } catch (error) {
     console.error("Error fetching coupon by code:", error);
-    return { success: false };
+    return { success: false, coupon: undefined, };
   }
 }
 

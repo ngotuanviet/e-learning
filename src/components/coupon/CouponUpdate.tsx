@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -20,10 +20,18 @@ import {
 import { ECouponType } from '@/types/enums';
 import { cn } from 'cn';
 import { toast } from 'react-toastify';
-import { createCoupon } from '@/lib/actions/coupon.actions';
+import { createCoupon, updateCoupon } from '@/lib/actions/coupon.actions';
 import { useRouter } from 'next/navigation';
 import { couponTypes } from '@/constants';
 import { ICoupon } from '@/app/database/coupon.model';
+import { ICourse } from '@/app/database/course.model';
+import { IconDelete } from '@/components/icon';
+import InputFormatCurrency from '@/components/ui/input-format';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { debounce } from 'lodash';
+import { getCourseAll } from '@/lib/actions/course.actions';
+import { TCouponParams } from '@/types';
 
 const formSchema = z
   .object({
@@ -75,13 +83,15 @@ const formSchema = z
 type TCouponFormValues = z.infer<typeof formSchema>;
 
 interface CouponUpdateProps {
-  coupon: ICoupon | undefined;
+  coupon: TCouponParams;
 }
 
 const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const [selectedCourses, setSelectedCourses] = useState<Pick<ICourse, '_id' | 'title'>[]>(coupon?.courses || []);
+  const [findCourse, setFindCourse] = useState<ICourse[]>([]);
 
   const form = useForm<TCouponFormValues>({
     resolver: zodResolver(formSchema),
@@ -98,14 +108,54 @@ const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
     },
   });
 
+  const handleSearchCourse = useMemo(
+    () =>
+      debounce(async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.trim();
+        if (!value) {
+          setFindCourse([]);
+          return;
+        }
+        const courseList = await getCourseAll({ search: value });
+        setFindCourse(courseList?.course || []);
+      }, 250),
+    []
+  );
+
+  const handleSelectedCourses = (
+    checked: boolean | string,
+    course: Pick<ICourse, '_id' | 'title'>
+  ) => {
+    const isChecked = Boolean(checked);
+    setSelectedCourses((prev = []) => {
+      const updated = isChecked
+        ? prev.some((item) => item._id === course._id)
+          ? prev
+          : [...prev, course]
+        : prev.filter((item) => item._id !== course._id);
+
+      form.setValue(
+        'courses',
+        updated.map((item) => item._id)
+      );
+      return updated;
+    });
+  };
   const onSubmit = async (values: TCouponFormValues) => {
     try {
       setIsSubmitting(true);
-      const newCoupon = await createCoupon(values);
-      if (!newCoupon?.code) {
-        toast.error('Có lỗi xảy ra khi tạo mã giảm giá')
+
+      const res = await updateCoupon({
+        coupon: {
+          ...values,
+          courses: selectedCourses.map((item) => item._id)
+        },
+
+      });
+      if (!res?.success) {
+        toast.error(res.message)
       }
-      toast.success('Tạo mã giảm giá thành công!');
+      toast.success(res.message);
       form.reset()
       router.push('/manage/coupon');
     } catch (error) {
@@ -230,29 +280,21 @@ const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
             <FormField
               control={form.control}
               name="value"
-              render={({ field }) => (
-                <FormItem className="flex flex-col gap-2">
-                  <FormLabel className="text-sm font-semibold">Giá trị *</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder={
-                        // eslint-disable-next-line react-hooks/incompatible-library
-                        form.watch('type') === ECouponType.PERCENT
-                          ? 'VD: 20 (%)'
-                          : 'VD: 50000 (đ)'
-                      }
-                      value={field.value === 0 ? '' : field.value}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value === '' ? 0 : Number(e.target.value)
-                        )
-                      }
-                    />
-                  </FormControl>
-                  <FormMessage className="text-xs text-red-500" />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                // eslint-disable-next-line react-hooks/incompatible-library
+                const isPercent = form.watch('type') === ECouponType.PERCENT;
+
+                return (
+                  <FormItem className="flex flex-col gap-2">
+                    <FormLabel className="text-sm font-semibold">Giá trị *</FormLabel>
+                    <FormControl>
+                      <InputFormatCurrency customInput={Input} isPercent={isPercent} field={field} />
+
+                    </FormControl>
+                    <FormMessage className="text-xs text-red-500" />
+                  </FormItem>
+                );
+              }}
             />
 
             {/* Row 4: Trạng thái & Số lượng tối đa */}
@@ -319,11 +361,52 @@ const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
                 <FormItem className="flex flex-col gap-2">
                   <FormLabel className="text-sm font-semibold">Khóa học</FormLabel>
                   <FormControl>
-                    <Input
-                      type="text"
-                      placeholder="Nhập tên khoá học muốn áp dụng"
+                    <div>
+                      <Input
+                        type="text"
+                        placeholder="Nhập tên khoá học muốn áp dụng"
+                        onChange={(e) => handleSearchCourse(e)}
+                      />
+                      {findCourse && findCourse.length > 0 && (
+                        <div className="flex flex-col gap-2 mt-3 max-h-48 overflow-y-auto p-2 border borderDarkMode rounded-lg">
+                          {findCourse.map((course) => (
+                            <Label
+                              htmlFor={course._id}
+                              key={course._id}
+                              className="flex items-center gap-2 font-medium text-sm cursor-pointer p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                            >
+                              <Checkbox
+                                checked={selectedCourses?.some((item) => item._id === course._id)}
+                                onCheckedChange={(checked) => handleSelectedCourses(checked, course)}
+                                id={course._id}
+                              />
+                              <span>{course.title}</span>
+                            </Label>
+                          ))}
+                        </div>
+                      )}
+                      {selectedCourses && selectedCourses.length > 0 && (
+                        <div className="flex items-center flex-wrap gap-2 mt-3">
+                          {selectedCourses.map((course) => (
+                            <div
+                              key={course._id}
+                              className="inline-flex items-center gap-2 font-medium text-sm px-3 py-1.5 rounded-lg border borderDarkMode bgDarkMode"
+                            >
+                              <span>{course.title}</span>
+                              <button
+                                onClick={() => handleSelectedCourses(false, course)}
+                                type="button"
+                                className="cursor-pointer"
+                              >
+                                <IconDelete className="size-4 text-gray-400 hover:text-red-500 transition-colors" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
-                    />
+
                   </FormControl>
                   <FormMessage className="text-xs text-red-500" />
                 </FormItem>

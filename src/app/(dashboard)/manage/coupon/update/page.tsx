@@ -7,7 +7,7 @@ const page = async ({ searchParams }: { searchParams: Promise<{ code: string }> 
   const { code } = await searchParams
   const couponDetail = await getCouponByCode(code)
 
-  if (!couponDetail.success) return <PageNotFound />
+  if (!couponDetail.success || !couponDetail.coupon) return <PageNotFound />
   return (
     <CouponUpdate coupon={couponDetail.coupon} />
   )

@@ -1,3 +1,4 @@
+import { ICoupon } from '@/app/database/coupon.model';
 import { ICourse } from '@/app/database/course.model';
 import { ILecture } from '@/app/database/lecture.model';
 import { ILesson } from '@/app/database/lesson.model';
@@ -135,3 +136,21 @@ export type TCreateCouponParams = {
   limit?: number | undefined;
   courses?: string[] | undefined;
 };
+export type TCouponParams = Omit<ICoupon, 'courses'> & {
+
+  courses?: { _id: string, title: string }[];
+};
+export type TUpdateCouponParams = {
+  coupon: {
+    title: string;
+    code: string;
+    type: ECouponType;
+    value: number;
+    active: boolean;
+    start_date?: Date | undefined;
+    end_date?: Date | undefined;
+    limit?: number | undefined;
+    courses?: string[] | undefined;
+  }
+};
+

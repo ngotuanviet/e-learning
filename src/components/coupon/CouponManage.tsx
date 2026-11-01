@@ -21,6 +21,9 @@ import { ECouponType } from '@/types/enums';
 import useQueryString from '@/hooks/useQueryString';
 import { debounce } from 'lodash';
 import { TableAction, TableActionItem } from '@/components/common';
+import Swal from 'sweetalert2';
+import { deleteCoupon } from '@/lib/actions/coupon.actions';
+import { toast } from 'react-toastify';
 
 interface CouponManageProps {
   coupons?: ICoupon[];
@@ -47,7 +50,29 @@ const CouponManage = ({ coupons = [], total = 0 }: CouponManageProps) => {
     if (type === 'prev') setPage(page - 1);
     if (type === 'next' && !isLastPage) setPage(page + 1);
   };
+  const handleDeleteCoupon = (code: string) => {
 
+    Swal.fire({
+      title: "Bạn có chắc không?",
+      text: "Bạn muốn xoá mã khuyến mã này chứ!",
+      icon: "warning",
+      showCancelButton: true,
+
+      confirmButtonText: "Đúng, hãy xoá!",
+      cancelButtonText: "không"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const res = await deleteCoupon({
+          params: {
+            code: code,
+            path: `/manage/coupon`,
+          },
+        })
+        if (!res.success) return toast.warning(res.message)
+        toast.success("Xoá khoá học thành công")
+      }
+    });
+  }
   return (
     <>
       <Link
@@ -122,7 +147,7 @@ const CouponManage = ({ coupons = [], total = 0 }: CouponManageProps) => {
                   <TableCell>
                     <TableAction>
                       <TableActionItem type="edit" url={`/manage/coupon/update?code=${item.code}`} />
-                      <TableActionItem type="delete" onClick={() => {}} />
+                      <TableActionItem type="delete" onClick={() => handleDeleteCoupon(item.code)} />
                     </TableAction>
                   </TableCell>
                 </TableRow>

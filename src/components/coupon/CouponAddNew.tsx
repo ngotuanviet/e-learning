@@ -7,6 +7,8 @@ import { z } from 'zod';
 import Heading from '@/components/common/Heading';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { NumericFormat } from 'react-number-format';
+
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Form,
@@ -30,6 +32,8 @@ import { getCourseAll } from '@/lib/actions/course.actions';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { IconDelete } from '@/components/icon';
+import InputFormat from '@/components/ui/input-format';
+import InputFormatCurrency from '@/components/ui/input-format';
 
 const formSchema = z
   .object({
@@ -269,28 +273,20 @@ const CouponAddNew = () => {
             <FormField
               control={form.control}
               name="value"
-              render={({ field }) => (
-                <FormItem className="flex flex-col gap-2">
-                  <FormLabel className="text-sm font-semibold">Giá trị *</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder={
-                        form.watch('type') === ECouponType.PERCENT
-                          ? 'VD: 20 (%)'
-                          : 'VD: 50000 (đ)'
-                      }
-                      value={field.value === 0 ? '' : field.value}
-                      onChange={(e) =>
-                        field.onChange(
-                          e.target.value === '' ? 0 : Number(e.target.value)
-                        )
-                      }
-                    />
-                  </FormControl>
-                  <FormMessage className="text-xs text-red-500" />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const isPercent = form.watch('type') === ECouponType.PERCENT;
+
+                return (
+                  <FormItem className="flex flex-col gap-2">
+                    <FormLabel className="text-sm font-semibold">Giá trị *</FormLabel>
+                    <FormControl>
+                      <InputFormatCurrency customInput={Input} isPercent={isPercent} field={field} />
+
+                    </FormControl>
+                    <FormMessage className="text-xs text-red-500" />
+                  </FormItem>
+                );
+              }}
             />
 
             {/* Row 4: Trạng thái & Số lượng tối đa */}
