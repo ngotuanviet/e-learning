@@ -47,14 +47,40 @@ export async function getCoupons(params: TGetAllCouponParams = {}): Promise<{
   }
 }
 
-export async function createCoupon(params: TCreateCouponParams): Promise<ICoupon | null> {
+export async function createCoupon(params: TCreateCouponParams): Promise<{ success: boolean, message?: string, coupon?: ICoupon | undefined }> {
   try {
     await connectMongo()
+    const couponExiting = await Coupon.findOne({ code: params.code }).select('code')
+    if (params.code === couponExiting.code) {
+      return {
+        success: false,
+        coupon: undefined,
+        message: "Mã giám giá bị trùng"
+      }
+    }
+    const couponRegex = /^[A-Z0-9]{3,10}$/;
+    if (!couponRegex.test(params.code)) {
+      return {
+        success: false,
+        coupon: undefined,
+        message: "Mã giám giá bị trùng"
+      }
+    }
     const newCoupon = await Coupon.create(params)
-    return JSON.parse(JSON.stringify(newCoupon))
+
+    return {
+      success: true,
+      coupon: JSON.parse(JSON.stringify(newCoupon)),
+      message: "Tạo mã giảm giá thành công"
+
+    }
+
   } catch (error) {
     console.error(error);
-    return null
+    return {
+      success: false,
+      coupon: undefined,
+    }
   }
 }
 export async function updateCoupon({ coupon }: TUpdateCouponParams): Promise<{ success: boolean, message?: string }> {
@@ -107,6 +133,7 @@ export async function getCouponByCode(code: string): Promise<{
       path: "courses",
       model: Course,
     }).lean();
+
     if (!coupon) return {
       success: false,
       coupon: undefined,

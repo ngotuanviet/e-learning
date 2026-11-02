@@ -137,20 +137,9 @@ export type TCreateCouponParams = {
   courses?: string[] | undefined;
 };
 export type TCouponParams = Omit<ICoupon, 'courses'> & {
-
   courses?: { _id: string, title: string }[];
 };
 export type TUpdateCouponParams = {
-  coupon: {
-    title: string;
-    code: string;
-    type: ECouponType;
-    value: number;
-    active: boolean;
-    start_date?: Date | undefined;
-    end_date?: Date | undefined;
-    limit?: number | undefined;
-    courses?: string[] | undefined;
-  }
+  coupon: Partial<TCreateCouponParams>
 };
 

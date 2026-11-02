@@ -196,6 +196,7 @@ const CouponUpdate = ({ coupon }: CouponUpdateProps) => {
                   <FormLabel className="text-sm font-semibold">Code *</FormLabel>
                   <FormControl>
                     <Input
+                      disabled
                       placeholder="Mã giảm giá"
                       {...field}
                       onChange={(e) => field.onChange(e.target.value.toUpperCase())}

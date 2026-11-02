@@ -7,8 +7,6 @@ import { z } from 'zod';
 import Heading from '@/components/common/Heading';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { NumericFormat } from 'react-number-format';
-
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Form,
@@ -23,7 +21,6 @@ import { ECouponType } from '@/types/enums';
 import { cn } from 'cn';
 import { toast } from 'react-toastify';
 import { ICourse } from '@/app/database/course.model';
-import { ICoupon } from '@/app/database/coupon.model';
 import { createCoupon } from '@/lib/actions/coupon.actions';
 import { useRouter } from 'next/navigation';
 import { couponTypes } from '@/constants';
@@ -32,7 +29,6 @@ import { getCourseAll } from '@/lib/actions/course.actions';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { IconDelete } from '@/components/icon';
-import InputFormat from '@/components/ui/input-format';
 import InputFormatCurrency from '@/components/ui/input-format';
 
 const formSchema = z
@@ -113,16 +109,17 @@ const CouponAddNew = () => {
         ...values,
         courses: selectedCourses?.map(course => course._id)
       }
-      const newCoupon = await createCoupon(newDataCoupon);
-      if (!newCoupon?.code) {
-        toast.error('Có lỗi xảy ra khi tạo mã giảm giá');
-        return;
+      const res = await createCoupon(newDataCoupon);
+      if (!res.success) {
+        toast.error(res.message);
       }
-      toast.success('Tạo mã giảm giá thành công!');
-      form.reset();
-      setSelectedCourses([]);
-      setFindCourse([]);
-      router.push('/manage/coupon');
+      if (res.success) {
+        toast.success('Tạo mã giảm giá thành công!');
+        form.reset();
+        setSelectedCourses([]);
+        setFindCourse([]);
+        router.push('/manage/coupon');
+      }
     } catch (error) {
       console.error('Error submitting coupon:', error);
       toast.error('Có lỗi xảy ra khi tạo mã giảm giá');
