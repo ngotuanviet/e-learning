@@ -1,15 +1,18 @@
 'use client'
 import ButtonEnroll from '@/app/(dashboard)/course/[slug]/ButtonEnroll'
+import CouponForm from '@/app/(dashboard)/course/[slug]/CouponForm'
 
 import { IconPlay, IconStudy, IconUsers } from '@/components/icon'
 import { ICourseUpdateParams, TCreateUserParams } from '@/types'
+import { useState } from 'react'
 
 const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCreateUserParams | undefined }) => {
+  const [price, setPrice] = useState(course.sale_price)
   return (
     <div className="bg-white dark:bg-grayDarker rounded-lg p-5">
       <div className="flex items-center gap-2 mb-3">
         <strong className="text-primary text-xl font-bold">
-          {course.sale_price.toLocaleString()}đ
+          {price.toLocaleString()}đ
         </strong>
         <span className="text-gray-400 line-through text-sm">
           {course.price.toLocaleString()}đ
@@ -35,7 +38,9 @@ const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCr
           <span>Tài liệu kèm theo</span>
         </li>
       </ul>
-      <ButtonEnroll user={JSON.parse(JSON.stringify(user))} courseId={course._id} amount={course.sale_price} />
+
+      <ButtonEnroll user={JSON.parse(JSON.stringify(user))} courseId={course._id} amount={price} />
+      <CouponForm price={price} setPrice={setPrice} courseId={course._id} />
     </div>
   )
 }

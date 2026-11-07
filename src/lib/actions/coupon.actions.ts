@@ -5,6 +5,7 @@ import Course from "@/app/database/course.model";
 import { connectMongo } from "@/lib/mongoose"
 import { TCouponParams, TCreateCouponParams, TGetAllCouponParams, TUpdateCouponParams } from "@/types"
 import { revalidatePath } from "next/cache";
+import { fa } from "zod/v4/locales";
 
 export async function getCoupons(params: TGetAllCouponParams = {}): Promise<{
   success: boolean;
@@ -51,7 +52,8 @@ export async function createCoupon(params: TCreateCouponParams): Promise<{ succe
   try {
     await connectMongo()
     const couponExiting = await Coupon.findOne({ code: params.code }).select('code')
-    if (params.code === couponExiting.code) {
+    console.log("🚀 ~ createCoupon ~ couponExiting:", couponExiting)
+    if (params.code === couponExiting?.code) {
       return {
         success: false,
         coupon: undefined,
@@ -129,18 +131,62 @@ export async function getCouponByCode(code: string): Promise<{
 }> {
   try {
     await connectMongo();
-    const coupon = await Coupon.findOne({ code }).populate({
+    const couponFind = await Coupon.findOne({ code }).populate({
       path: "courses",
       model: Course,
     }).lean();
 
+    const coupon = JSON.parse(JSON.stringify(couponFind))
     if (!coupon) return {
       success: false,
       coupon: undefined,
     };
+
     return {
       success: true,
-      coupon: JSON.parse(JSON.stringify(coupon)),
+      coupon: coupon
+    };
+  } catch (error) {
+    console.error("Error fetching coupon by code:", error);
+    return { success: false, coupon: undefined, };
+  }
+}
+export async function getCouponValidateByCode(code: string): Promise<{
+  success: boolean;
+  coupon: TCouponParams | undefined;
+}> {
+  try {
+    await connectMongo();
+    const couponFind = await Coupon.findOne({ code }).populate({
+      path: "courses",
+      model: Course,
+    }).lean();
+
+    const coupon = JSON.parse(JSON.stringify(couponFind))
+    if (!coupon) return {
+      success: false,
+      coupon: undefined,
+    };
+    let isActive = true;
+    if (!coupon?.active) {
+      isActive = false
+    }
+
+    if (coupon?.used >= coupon?.limit) {
+      isActive = false
+    }
+
+    if (coupon.start_date && new Date(coupon?.start_date) > new Date()) {
+      isActive = false
+    }
+
+    if (coupon.end_date && new Date(coupon?.end_date) < new Date()) {
+      isActive = false
+    }
+
+    return {
+      success: isActive ? true : false,
+      coupon: isActive ? coupon : undefined,
     };
   } catch (error) {
     console.error("Error fetching coupon by code:", error);
