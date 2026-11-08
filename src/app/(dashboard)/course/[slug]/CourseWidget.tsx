@@ -8,6 +8,8 @@ import { useState } from 'react'
 
 const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCreateUserParams | undefined }) => {
   const [price, setPrice] = useState(course.sale_price)
+  const [coupon, setCoupon] = useState('');
+
   return (
     <div className="bg-white dark:bg-grayDarker rounded-lg p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -39,8 +41,8 @@ const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCr
         </li>
       </ul>
 
-      <ButtonEnroll user={JSON.parse(JSON.stringify(user))} courseId={course._id} amount={price} />
-      <CouponForm price={price} setPrice={setPrice} courseId={course._id} />
+      <ButtonEnroll user={JSON.parse(JSON.stringify(user))} courseId={course._id} amount={price} coupon={coupon} />
+      <CouponForm setCouponId={setCoupon} setPrice={setPrice} courseId={course._id} originalPrice={price} />
     </div>
   )
 }

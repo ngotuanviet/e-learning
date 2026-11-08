@@ -9,9 +9,10 @@ import { toast } from 'react-toastify'
 type ButtonProps = {
   user: IUser | null | undefined,
   courseId: string,
-  amount: number
+  amount: number,
+  coupon: string
 }
-const ButtonEnroll = ({ user, courseId, amount }: ButtonProps) => {
+const ButtonEnroll = ({ user, courseId, amount, coupon }: ButtonProps) => {
   const router = useRouter()
   const handleEnrollCourse = async () => {
     if (!user?.username) {
@@ -19,7 +20,7 @@ const ButtonEnroll = ({ user, courseId, amount }: ButtonProps) => {
       return;
     }
     // create new order
-    const res = await createOrder({ code: createOrderCode(), user: user._id, course: courseId, total: amount, amount: amount, status: EOrderStatus.PENDING })
+    const res = await createOrder({ code: createOrderCode(), user: user._id, course: courseId, total: amount, amount: amount, coupon: coupon, status: EOrderStatus.PENDING })
     if (!res.success) {
       toast.error(res.message)
     }

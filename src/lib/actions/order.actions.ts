@@ -1,5 +1,6 @@
 'use server';
 
+import Coupon from "@/app/database/coupon.model";
 import Course from "@/app/database/course.model";
 import Order, { IOrder } from "@/app/database/order.model";
 import User from "@/app/database/user.model";
@@ -16,7 +17,11 @@ export async function createOrder(params: TCreateOrderParams): Promise<{
   try {
     await connectMongo();
     const newOrder = await Order.create(params);
-    console.log("Mua đơn hàng :", newOrder);
+    if (params.coupon) {
+      await Coupon.findByIdAndUpdate(params.coupon, {
+        $inc: { used: 1 }
+      })
+    }
     return {
       success: true,
       message: "Mua thành công",

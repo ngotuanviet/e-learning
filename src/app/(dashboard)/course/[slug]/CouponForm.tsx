@@ -2,37 +2,44 @@
 import { Input } from '@/components/ui/input'
 import { getCouponByCode, getCouponValidateByCode } from '@/lib/actions/coupon.actions'
 import { ECouponType } from '@/types/enums'
-import React, { Dispatch, SetStateAction, useState } from 'react'
+import { debounce } from 'lodash'
+import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 type Props = {
-  price: number,
+  setCouponId: (code: string) => void
   courseId: string,
+  originalPrice: number,
   setPrice: Dispatch<SetStateAction<number>>
 }
-const CouponForm = ({ price, setPrice, courseId }: Props) => {
-  const [couponCode, setCouponCode] = useState('');
+const CouponForm = ({ setPrice, originalPrice, courseId, setCouponId }: Props) => {
+  const [isApplied, setIsApplied] = useState(false);
+  const [couponCode, setCouponCode] = useState('')
+  useEffect(() => {
+    setIsApplied(false)
+  }, [couponCode])
   const handleApplyCoupon = async () => {
 
     try {
-      const res = await getCouponValidateByCode(couponCode.toUpperCase())
+      if (isApplied) return
+      const res = await getCouponValidateByCode(couponCode.toUpperCase(), courseId)
       if (!res.success) {
         toast.warning('Mã giảm giá không hợp lệ')
+        setCouponId("")
         return
       }
-      if (!res.coupon?.courses?.some((course) => course._id === courseId)) {
-        toast.warning('Mã giảm giá không áp dụng cho khoá này')
-        return
-      }
-      const couponType = res.coupon.type
-      let finalPrice = 0;
+      const coupon = res.coupon
+      const couponType = coupon?.type
+      let finalPrice = originalPrice;
       if (couponType === ECouponType.PERCENT) {
-        finalPrice = (res.coupon.value / 100) * price;
+        finalPrice = ((coupon?.value ?? 0) / 100) * originalPrice;
       } else if (couponType === ECouponType.AMOUNT) {
-        finalPrice = price - res.coupon.value;
+        finalPrice = originalPrice - (coupon?.value ?? 0);
       }
       toast.success('Áp dụng mã thành công')
-      setCouponCode('')
-      setPrice(finalPrice)
+
+      setPrice(finalPrice);
+      setCouponId(res.coupon?._id || '')
+      setIsApplied(true)
     } catch (error) {
       console.error(error);
 
@@ -41,7 +48,7 @@ const CouponForm = ({ price, setPrice, courseId }: Props) => {
   return (
     <div className='relative mt-5'>
       <Input placeholder='nhập mã giảm giá...' className='pr-20 uppercase font-semibold'
-        onChange={e => setCouponCode(e.target.value)} />
+        onChange={debounce(e => setCouponCode(e.target.value), 500)} />
       <button className='cursor-pointer absolute right-5 top-1/2 -translate-y-1/2 font-medium text-sm' onClick={handleApplyCoupon} >Áp dụng</button>
     </div>
   )

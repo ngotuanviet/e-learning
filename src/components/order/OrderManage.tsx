@@ -37,7 +37,9 @@ interface OrderManageProps {
   total: number;
   discount: number;
   amount: number;
-  coupon: string;
+  coupon: {
+    code: string
+  };
   couponId: string;
   couponName: string;
   course: {
@@ -208,7 +210,7 @@ const OrderManage = ({
                   </TableCell>
                   <TableCell>
                     <span className="text-sm font-medium">
-                      {/* {order.coupon ? (order.coupon)?.code : order.discount ? `${order.discount}%` : '—'} */}
+                      {order.coupon ? (order.coupon)?.code : order.discount ? `${order.discount}%` : '—'}
                     </span>
                   </TableCell>
                   <TableCell>

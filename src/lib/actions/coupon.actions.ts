@@ -1,7 +1,7 @@
 'use server'
 
 import Coupon, { ICoupon } from "@/app/database/coupon.model"
-import Course from "@/app/database/course.model";
+import Course, { ICourse } from "@/app/database/course.model";
 import { connectMongo } from "@/lib/mongoose"
 import { TCouponParams, TCreateCouponParams, TGetAllCouponParams, TUpdateCouponParams } from "@/types"
 import { revalidatePath } from "next/cache";
@@ -52,7 +52,6 @@ export async function createCoupon(params: TCreateCouponParams): Promise<{ succe
   try {
     await connectMongo()
     const couponExiting = await Coupon.findOne({ code: params.code }).select('code')
-    console.log("🚀 ~ createCoupon ~ couponExiting:", couponExiting)
     if (params.code === couponExiting?.code) {
       return {
         success: false,
@@ -151,7 +150,7 @@ export async function getCouponByCode(code: string): Promise<{
     return { success: false, coupon: undefined, };
   }
 }
-export async function getCouponValidateByCode(code: string): Promise<{
+export async function getCouponValidateByCode(code: string, courseId: string): Promise<{
   success: boolean;
   coupon: TCouponParams | undefined;
 }> {
@@ -163,6 +162,7 @@ export async function getCouponValidateByCode(code: string): Promise<{
     }).lean();
 
     const coupon = JSON.parse(JSON.stringify(couponFind))
+    const couponCourse = coupon?.courses?.map((course: ICourse) => course._id)
     if (!coupon) return {
       success: false,
       coupon: undefined,
@@ -183,7 +183,9 @@ export async function getCouponValidateByCode(code: string): Promise<{
     if (coupon.end_date && new Date(coupon?.end_date) < new Date()) {
       isActive = false
     }
-
+    if (!couponCourse.includes(courseId)) {
+      isActive = false
+    }
     return {
       success: isActive ? true : false,
       coupon: isActive ? coupon : undefined,
