@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   Table,
   TableBody,
@@ -11,16 +11,18 @@ import {
 } from '@/components/ui/table';
 import Heading from '@/components/common/Heading';
 import BadgeStatus from '@/components/common/BadgeStatus';
-import { commonClassNames } from '@/constants';
-import { cn } from 'cn';
-import { IconAdd, IconArrowLeft, IconArrowRight, IconDelete, IconEdit } from '@/components/icon';
+import { couponStatuses } from '@/constants';
+import { IconAdd } from '@/components/icon';
 import Link from 'next/link';
-import { Input } from '@/components/ui/input';
 import { ICoupon } from '@/app/database/coupon.model';
 import { ECouponType } from '@/types/enums';
-import useQueryString from '@/hooks/useQueryString';
-import { debounce } from 'lodash';
-import { TableAction, TableActionItem } from '@/components/common';
+import {
+  Pagination,
+  StatusFilter,
+  TableAction,
+  TableActionItem,
+  TableSearch,
+} from '@/components/common';
 import Swal from 'sweetalert2';
 import { deleteCoupon } from '@/lib/actions/coupon.actions';
 import { toast } from 'react-toastify';
@@ -31,25 +33,6 @@ interface CouponManageProps {
 }
 
 const CouponManage = ({ coupons = [], total = 0 }: CouponManageProps) => {
-  const { router, pathname, searchParams, createQueryString } = useQueryString();
-  const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
-
-  const handleSearchCoupon = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    router.push(pathname + '?' + createQueryString('search', e.target.value));
-  }, 500);
-
-  useEffect(() => {
-    router.push(pathname + '?' + createQueryString('page', page.toString()));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
-
-  const isLastPage = total ? page * 10 >= total : coupons.length < 10;
-
-  const handleChangePage = (type: 'prev' | 'next') => {
-    if (type === 'prev' && page <= 1) return;
-    if (type === 'prev') setPage(page - 1);
-    if (type === 'next' && !isLastPage) setPage(page + 1);
-  };
   const handleDeleteCoupon = (code: string) => {
 
     Swal.fire({
@@ -84,14 +67,11 @@ const CouponManage = ({ coupons = [], total = 0 }: CouponManageProps) => {
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-5 justify-between mb-10">
         <Heading>Quản lý mã giảm giá</Heading>
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="w-full lg:w-[320px]">
-            <Input
-              placeholder="Tìm kiếm coupon..."
-              defaultValue={searchParams.get('search') || ''}
-              onChange={handleSearchCoupon}
-            />
+            <TableSearch placeholder="Tìm kiếm coupon..." />
           </div>
+          <StatusFilter options={couponStatuses} />
         </div>
       </div>
 
@@ -163,28 +143,7 @@ const CouponManage = ({ coupons = [], total = 0 }: CouponManageProps) => {
         </TableBody>
       </Table>
 
-      <div className="flex justify-end gap-3 mt-5">
-        <button
-          disabled={page <= 1}
-          className={cn(
-            commonClassNames.paginationButton,
-            page <= 1 && 'opacity-50 cursor-not-allowed'
-          )}
-          onClick={() => handleChangePage('prev')}
-        >
-          <IconArrowLeft className="size-4" />
-        </button>
-        <button
-          disabled={isLastPage}
-          className={cn(
-            commonClassNames.paginationButton,
-            isLastPage && 'opacity-50 cursor-not-allowed'
-          )}
-          onClick={() => handleChangePage('next')}
-        >
-          <IconArrowRight className="size-4" />
-        </button>
-      </div>
+      <Pagination total={total} />
     </>
   );
 };

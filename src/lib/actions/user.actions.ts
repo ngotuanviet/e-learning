@@ -1,6 +1,8 @@
 'use server';
 
 import Course, { ICourse } from "@/app/database/course.model";
+import Lecture from "@/app/database/lecture.model";
+import Lesson from "@/app/database/lesson.model";
 import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateUserParams } from "@/types";
@@ -50,6 +52,16 @@ export const getUserCourses = async (): Promise<{ success: boolean; message?: st
     const findUser = await User.findOne({ clerkId: userId }).populate({
       path: "courses", model: Course, match: {
         status: ECourseStatus.APPROVED
+      },
+      populate: {
+        path: 'lectures',
+        model: Lecture,
+        select: "lessons",
+        populate: {
+          path: "lessons",
+          model: Lesson,
+          select: 'slug duration'
+        }
       }
     }).lean();
     if (!findUser) return {

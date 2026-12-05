@@ -16,12 +16,16 @@ export const createHistory = async ({ params }: { params: TCreateHistoryParams }
     if (!findUser) return;
     const historyData = { course: params.course, lesson: params.lesson, user: findUser._id };
     if (params.checked) {
-      await History.create(historyData);
+      await History.findOneAndUpdate(historyData, historyData, {
+        upsert: true,
+        new: true,
+      });
     } else {
-      await History.findOneAndDelete(historyData);
+      await History.deleteMany(historyData);
     }
     if (params.path) {
-      revalidatePath(params.path);
+      const cleanPath = params.path.split("?")[0];
+      revalidatePath(cleanPath);
     }
   } catch (error) {
     console.error(error);

@@ -25,6 +25,7 @@ const StudyCourse = ({ courses }: { courses: ICourse[] | undefined }) => {
   const store = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const lastLesson = useMemo(() => {
+    if (!store) return []
     try {
       return JSON.parse(store) as LastLesson[]
     } catch {
@@ -38,7 +39,13 @@ const StudyCourse = ({ courses }: { courses: ICourse[] | undefined }) => {
         Array.isArray(courses) &&
           courses.length > 0 ?
           courses.map((data: ICourse) => {
-            const url = lastLesson?.find((el: LastLesson) => el.course === data.slug)?.lesson || ''
+            const firstLessonSlug = (data as any)?.lectures
+              ?.flatMap((lecture: any) => lecture?.lessons || [])
+              ?.find((lesson: any) => lesson?.slug)?.slug;
+
+            const url =
+              lastLesson?.find((el: LastLesson) => el.course === data.slug)?.lesson ||
+              (firstLessonSlug ? `/${data.slug}/lesson?slug=${firstLessonSlug}` : '');
 
             return <CourseItem key={data.slug} data={data} cta="Tiếp tục học" url={url} />
           }) : <span>Không có khoá học nào</span>

@@ -1,7 +1,7 @@
-import { IconExplore, IconPlay, IconOrder, IconStudy, IconUsers, IconComment } from "@/components/icon";
+import { IconExplore, IconPlay, IconOrder, IconStudy, IconUsers, IconComment, IconStar } from "@/components/icon";
 
 import { TMenuItem } from "@/types";
-import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus } from "@/types/enums";
+import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus } from "@/types/enums";
 import { title } from "process";
 import z from "zod/v3";
 
@@ -40,6 +40,11 @@ export const menuItemData: TMenuItem[] = [
     name: 'Quản lý bình luận',
     url: '/manage/comment',
     icon: <IconComment className="size-5" />
+  },
+  {
+    name: 'Quản lý đánh giá',
+    url: '/manage/rating',
+    icon: <IconStar className="size-5" />
   },
 ]
 
@@ -126,6 +131,48 @@ export const couponTypes: {
       value: ECouponType.AMOUNT,
     }
   ]
+
+export const couponStatuses: {
+  title: string;
+  value: string;
+}[] = [
+    {
+      title: "Kích hoạt",
+      value: "ACTIVE",
+    },
+    {
+      title: "Chưa kích hoạt",
+      value: "UNACTIVE",
+    },
+  ];
+
+export const ratingStatus: {
+  title: string;
+  value: ERatingStatus;
+  className?: string;
+}[] = [
+    {
+      title: "Đã duyệt",
+      value: ERatingStatus.ACTIVE,
+      className: "text-green-500 bg-green-500/10",
+    },
+    {
+      title: "Chờ duyệt",
+      value: ERatingStatus.UNACTIVE,
+      className: "text-orange-500 bg-orange-500/10",
+    },
+  ];
+
+export const ratingList: {
+  title: string;
+  value: number;
+}[] = [
+    { title: "Rất tệ", value: 1 },
+    { title: "Tệ", value: 2 },
+    { title: "Bình thường", value: 3 },
+    { title: "Tốt", value: 4 },
+    { title: "Rất tốt", value: 5 },
+  ];
 export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',
   level: 'border border-current rounded-md font-medium px-3 py-1 text-sm',

@@ -14,7 +14,7 @@ export async function getCoupons(params: TGetAllCouponParams = {}): Promise<{
 }> {
   try {
     await connectMongo()
-    const { page = 1, limit = 10, search } = params;
+    const { page = 1, limit = 10, search, status } = params;
     const skip = (page - 1) * limit;
     const query: any = {};
 
@@ -23,6 +23,12 @@ export async function getCoupons(params: TGetAllCouponParams = {}): Promise<{
         { title: { $regex: search, $options: "i" } },
         { code: { $regex: search, $options: "i" } },
       ];
+    }
+
+    if (status === "ACTIVE") {
+      query.active = true;
+    } else if (status === "UNACTIVE") {
+      query.active = false;
     }
 
     const coupons = await Coupon.find(query)
@@ -152,47 +158,86 @@ export async function getCouponByCode(code: string): Promise<{
 }
 export async function getCouponValidateByCode(code: string, courseId: string): Promise<{
   success: boolean;
-  coupon: TCouponParams | undefined;
+  message?: string;
+  coupon?: TCouponParams | undefined;
 }> {
   try {
     await connectMongo();
-    const couponFind = await Coupon.findOne({ code }).populate({
+    if (!code) {
+      return {
+        success: false,
+        message: "Vui lòng nhập mã giảm giá",
+      };
+    }
+
+    const couponFind = await Coupon.findOne({
+      code: { $regex: new RegExp(`^${code.trim()}$`, "i") },
+    }).populate({
       path: "courses",
       model: Course,
     }).lean();
 
-    const coupon = JSON.parse(JSON.stringify(couponFind))
-    const couponCourse = coupon?.courses?.map((course: ICourse) => course._id)
-    if (!coupon) return {
-      success: false,
-      coupon: undefined,
-    };
-    let isActive = true;
-    if (!coupon?.active) {
-      isActive = false
+    if (!couponFind) {
+      return {
+        success: false,
+        message: "Mã giảm giá không tồn tại",
+      };
     }
 
-    if (coupon?.used >= coupon?.limit) {
-      isActive = false
+    const coupon = JSON.parse(JSON.stringify(couponFind));
+
+    if (!coupon.active) {
+      return {
+        success: false,
+        message: "Mã giảm giá không còn hoạt động",
+      };
     }
 
-    if (coupon.start_date && new Date(coupon?.start_date) > new Date()) {
-      isActive = false
+    if (coupon.limit && (coupon.used || 0) >= coupon.limit) {
+      return {
+        success: false,
+        message: "Mã giảm giá đã hết lượt sử dụng",
+      };
     }
 
-    if (coupon.end_date && new Date(coupon?.end_date) < new Date()) {
-      isActive = false
+    const now = new Date();
+    if (coupon.start_date && new Date(coupon.start_date) > now) {
+      return {
+        success: false,
+        message: "Mã giảm giá chưa đến thời gian áp dụng",
+      };
     }
-    if (!couponCourse.includes(courseId)) {
-      isActive = false
+
+    if (coupon.end_date && new Date(coupon.end_date) < now) {
+      return {
+        success: false,
+        message: "Mã giảm giá đã hết hạn sử dụng",
+      };
     }
+
+    const couponCourseIds = (coupon.courses || []).map((course: any) =>
+      typeof course === "object" && course._id ? course._id.toString() : course.toString()
+    );
+
+    if (couponCourseIds.length > 0 && !couponCourseIds.includes(courseId.toString())) {
+      return {
+        success: false,
+        message: "Mã giảm giá không áp dụng cho khóa học này",
+      };
+    }
+
     return {
-      success: isActive ? true : false,
-      coupon: isActive ? coupon : undefined,
+      success: true,
+      message: "Áp dụng mã giảm giá thành công",
+      coupon,
     };
   } catch (error) {
-    console.error("Error fetching coupon by code:", error);
-    return { success: false, coupon: undefined, };
+    console.error("Error validating coupon by code:", error);
+    return {
+      success: false,
+      message: "Lỗi kiểm tra mã giảm giá",
+      coupon: undefined,
+    };
   }
 }
 

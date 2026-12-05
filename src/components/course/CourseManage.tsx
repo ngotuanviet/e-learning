@@ -11,46 +11,23 @@ import Heading from '@/components/common/Heading'
 import Image from 'next/image'
 import { commonClassNames, courseLevel, courseStatus } from '@/constants'
 import { cn } from 'cn'
-import { IconAdd, IconArrowLeft, IconArrowRight, IconDelete, IconEdit, IconEye, IconStudy } from '@/components/icon'
+import { IconAdd } from '@/components/icon'
 import Link from 'next/link'
 import { ICourse } from "@/app/database/course.model"
 import Swal from 'sweetalert2'
 import { deleteCourse } from "@/lib/actions/course.actions"
 import { toast } from "react-toastify"
 import { ECourseStatus } from "@/types/enums"
-import { Input } from "@/components/ui/input"
-
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import React, { useEffect, useState } from "react"
+import React from "react"
 import useQueryString from "@/hooks/useQueryString"
-import { debounce } from 'lodash'
-import { TableAction, TableActionItem } from "@/components/common"
+import { Pagination, StatusFilter, TableAction, TableActionItem, TableSearch } from "@/components/common"
 interface CourseManageProps {
   course?: ICourse[] | [];
   total?: number;
 }
 
 const CourseManage = ({ course = [], total = 0 }: CourseManageProps) => {
-  const { router, pathname, searchParams, createQueryString } = useQueryString()
-  const [page, setPage] = useState(Number(searchParams.get('page')) || 1)
-
-  const currentStatus = searchParams.get('status') || ''
-  // select chỉ nhập đối tượng label
-  const statusItems = [
-    { label: 'Tất cả', value: '' },
-    ...courseStatus.map((item) => ({
-      label: item.title,
-      value: item.value,
-    })),
-  ]
+  const { pushQueryParams } = useQueryString()
   const handleDeleteCourse = async (slug: string) => {
     Swal.fire({
       title: "Bạn có chắc không?",
@@ -95,72 +72,25 @@ const CourseManage = ({ course = [], total = 0 }: CourseManageProps) => {
           })
           if (!res.success) return toast.warning(res.message)
           toast.success("Cập nhật trạng thái khoá học thành công")
-          router.push(`${pathname}?${createQueryString('status', '')}&${createQueryString('search', '')}`)
+          pushQueryParams({ status: undefined, search: undefined, page: undefined })
         }
       });
     } catch (error) {
 
     }
   }
-  useEffect(() => {
-    router.push(pathname + '?' + createQueryString('page', page.toString()))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page])
-  const isLastPage = total ? page * 10 >= total : course.length < 10;
-  const handleChangePage = (type: "prev" | "next") => {
-    if (type === "prev" && page === 1) return
-    if (type === "prev") setPage(page - 1)
-    if (type === "next" && !isLastPage) setPage(page + 1)
-
-
-  }
-
-  const handleSelectStatus = (status: ECourseStatus) => {
-    router.push(pathname + '?' + createQueryString('status', status))
-  }
-  const handleSearchCourse = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-
-    router.push(pathname + '?' + createQueryString('search', e.target.value))
-  }, 500);
   return (
     <>
       <Link className="size-10 rounded-full bg-primary flexCenter text-white fixed right-5 bottom-5 animate-bounce " href={'/manage/course/new'}>
         <IconAdd className="size-6" />
       </Link>
-      <div className="flex flex-col lg:flex-row lg:items-center  gap-5 justify-between mb-10">
-        <Heading className='mb-10'>Quản lý khoá học </Heading>
-        <div className="flex gap-3">
-          <div className="w-full lg:w-[400px] ">
-            <Input placeholder="Tìm kiếm khoá học...." onChange={(e) => handleSearchCourse(e)} />
+      <div className="flex flex-col lg:flex-row lg:items-center gap-5 justify-between mb-10">
+        <Heading>Quản lý khoá học</Heading>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="w-full lg:w-[400px]">
+            <TableSearch placeholder="Tìm kiếm khoá học..." />
           </div>
-          <Select
-            value={currentStatus}
-            items={statusItems}
-            onValueChange={(value) => handleSelectStatus(value as ECourseStatus)}
-          >
-            <SelectTrigger className="w-full max-w-48">
-              <SelectValue placeholder="Chọn trạng thái">
-                {(val) => {
-                  const item = statusItems.find((s) => s.value === val)
-                  return item ? item.label : 'Chọn trạng thái'
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={""} >
-                  Tất cả
-                </SelectItem>
-                {
-                  courseStatus.map((status) => (
-                    <SelectItem key={status.value} value={status.value} >
-                      {status.title}
-                    </SelectItem>
-                  ))
-                }
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <StatusFilter options={courseStatus} />
         </div>
 
       </div>
@@ -230,28 +160,7 @@ const CourseManage = ({ course = [], total = 0 }: CourseManageProps) => {
         </TableBody>
 
       </Table>
-      <div className="flex justify-end gap-3 mt-5">
-        <button
-          disabled={page <= 1}
-          className={cn(
-            commonClassNames.paginationButton,
-            page <= 1 && "opacity-50 cursor-not-allowed"
-          )}
-          onClick={() => handleChangePage("prev")}
-        >
-          <IconArrowLeft className="size-4" />
-        </button>
-        <button
-          disabled={isLastPage}
-          className={cn(
-            commonClassNames.paginationButton,
-            isLastPage && "opacity-50 cursor-not-allowed"
-          )}
-          onClick={() => handleChangePage("next")}
-        >
-          <IconArrowRight className="size-4" />
-        </button>
-      </div>
+      <Pagination total={total} />
     </>
 
   )

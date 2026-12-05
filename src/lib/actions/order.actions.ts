@@ -128,7 +128,7 @@ export async function updateOrderStatus({
     await findOrder.save();
 
     // Nếu đơn hàng được duyệt hoàn thành: cấp khóa học cho học viên
-    if (status === EOrderStatus.COMPLETED && findOrder.user && findOrder.course && findOrder.status === EOrderStatus.PENDING) {
+    if (status === EOrderStatus.COMPLETED && findOrder.user && findOrder.course) {
       await User.findByIdAndUpdate(findOrder.user, {
         $addToSet: { courses: findOrder.course },
       });

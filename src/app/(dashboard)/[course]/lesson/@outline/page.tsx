@@ -42,9 +42,16 @@ const OutlinePage = async ({
   const userMongoId = (findUser.user as any)._id ? String((findUser.user as any)._id) : undefined;
   const histories = await getHistory({ course: courseId, userId: userMongoId });
 
+  const completedSet = new Set(
+    (histories || []).map((h) => h.lesson?.toString())
+  );
+  const completedLessonsCount = allLessons.filter((l) =>
+    completedSet.has(l._id?.toString())
+  ).length;
+
   const completePercentage =
     allLessons.length > 0
-      ? ((histories?.length || 0) / allLessons.length) * 100
+      ? Math.min(100, Math.round((completedLessonsCount / allLessons.length) * 100))
       : 0;
 
   return (

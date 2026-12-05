@@ -3,6 +3,7 @@
 import LessonNavigation from '@/app/(dashboard)/[course]/lesson/LessonNavigation';
 import { ILesson } from '@/app/database/lesson.model';
 import Heading from '@/components/common/Heading';
+import RatingButton from '@/components/lesson/RatingButton';
 import { Button } from '@/components/ui/button';
 import { lastLessonKey } from '@/constants';
 import { createHistory } from '@/lib/actions/history.actions';
@@ -21,6 +22,8 @@ function getYoutubeVideoId(url: string): string | null {
 interface LessonLeftProps {
   lessonId?: string;
   courseId?: string;
+  userId?: string;
+  hasRated?: boolean;
   videoId?: string;
   videoUrl?: string;
   nextLesson: ILesson | undefined;
@@ -34,6 +37,8 @@ interface LessonLeftProps {
 const LessonLeft = ({
   lessonId,
   courseId,
+  userId,
+  hasRated = false,
   videoId,
   videoUrl = '',
   nextLesson,
@@ -161,9 +166,11 @@ const LessonLeft = ({
         )}
       </div>
 
-      <LessonNavigation nextLesson={nextLesson} prevLesson={prevLesson} course={course} />
+      <LessonNavigation userId={userId} hasRated={hasRated} nextLesson={nextLesson} prevLesson={prevLesson} course={course} />
 
-      <Heading className="mt-10">{title}</Heading>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <Heading className="mt-0">{title}</Heading>
+      </div>
       {contentLesson && (
         <div className="p-5 mt-10 rounded-lg bgDarkMode border borderDarkMode entry-content">
           <div dangerouslySetInnerHTML={{ __html: contentLesson }} />

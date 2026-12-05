@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   Table,
   TableBody,
@@ -13,20 +13,11 @@ import Heading from '@/components/common/Heading';
 import BadgeStatus from '@/components/common/BadgeStatus';
 import { commonClassNames, orderStatus } from '@/constants';
 import { cn } from 'cn';
-import { IconArrowLeft, IconArrowRight, IconCancel, IconCheck, IconDelete } from '@/components/icon';
+import { IconCancel, IconCheck } from '@/components/icon';
 import { updateOrderStatus } from '@/lib/actions/order.actions';
 import { EOrderStatus } from '@/types/enums';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import useQueryString from '@/hooks/useQueryString';
-import { debounce } from 'lodash';
+import { Pagination, StatusFilter, TableSearch } from '@/components/common';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
@@ -58,38 +49,7 @@ const OrderManage = ({
   orders: OrderManageProps[];
   total?: number;
 }) => {
-  const { router, pathname, searchParams, createQueryString } = useQueryString();
-  const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
-
-  const currentStatus = searchParams.get('status') || '';
-
-  const statusItems = [
-    { label: 'Tất cả', value: '' },
-    ...orderStatus.map((item) => ({
-      label: item.title,
-      value: item.value,
-    })),
-  ];
-
-  useEffect(() => {
-    router.push(pathname + '?' + createQueryString('page', page.toString()));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
-
-  const isLastPage = total ? page * 10 >= total : orders.length < 10;
-  const handleChangePage = (type: 'prev' | 'next') => {
-    if (type === 'prev' && page === 1) return;
-    if (type === 'prev') setPage(page - 1);
-    if (type === 'next' && !isLastPage) setPage(page + 1);
-  };
-
-  const handleSelectStatus = (status: EOrderStatus) => {
-    router.push(pathname + '?' + createQueryString('status', status));
-  };
-
-  const handleSearchOrder = debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    router.push(pathname + '?' + createQueryString('search', e.target.value));
-  }, 500);
+  const { pathname } = useQueryString();
 
   const handleUpdateStatus = async (code: string, status: EOrderStatus) => {
     try {
@@ -138,31 +98,9 @@ const OrderManage = ({
         <Heading className="mb-10">Quản lý đơn hàng</Heading>
         <div className="flex gap-3">
           <div className="w-full lg:w-[400px]">
-            <Input placeholder="Tìm kiếm đơn hàng..." onChange={handleSearchOrder} />
+            <TableSearch placeholder="Tìm kiếm đơn hàng..." />
           </div>
-          <Select
-            value={currentStatus}
-            items={statusItems}
-            onValueChange={(value) => handleSelectStatus(value as EOrderStatus)}
-          >
-            <SelectTrigger className="w-full max-w-48">
-              <SelectValue placeholder="Chọn trạng thái">
-                {(val) => {
-                  const item = statusItems.find((s) => s.value === val);
-                  return item ? item.label : 'Chọn trạng thái';
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {statusItems.map((status) => (
-                  <SelectItem key={status.value} value={status.value}>
-                    {status.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <StatusFilter options={orderStatus} />
         </div>
       </div>
 
@@ -253,28 +191,7 @@ const OrderManage = ({
         </TableBody>
       </Table>
 
-      <div className="flex justify-end gap-3 mt-5">
-        <button
-          disabled={page <= 1}
-          className={cn(
-            commonClassNames.paginationButton,
-            page <= 1 && 'opacity-50 cursor-not-allowed'
-          )}
-          onClick={() => handleChangePage('prev')}
-        >
-          <IconArrowLeft className="size-4" />
-        </button>
-        <button
-          disabled={isLastPage}
-          className={cn(
-            commonClassNames.paginationButton,
-            isLastPage && 'opacity-50 cursor-not-allowed'
-          )}
-          onClick={() => handleChangePage('next')}
-        >
-          <IconArrowRight className="size-4" />
-        </button>
-      </div>
+      <Pagination total={total} />
     </>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
 import { ILesson } from '@/app/database/lesson.model';
 import { IconArrowLeft, IconArrowRight } from '@/components/icon';
+import RatingButton from '@/components/lesson/RatingButton';
 import { Button } from '@/components/ui/button';
 import useGlobalStore from '@/store';
 import { useRouter } from 'next/navigation';
@@ -10,10 +11,14 @@ const LessonNavigation = ({
   prevLesson,
   nextLesson,
   course,
+  userId,
+  hasRated
 }: {
   prevLesson: ILesson | undefined;
   nextLesson: ILesson | undefined;
   course: string;
+  userId: string | undefined;
+  hasRated: boolean;
 }) => {
   const router = useRouter();
   const { setExpandedPlayer, expandedPlayer } = useGlobalStore()
@@ -43,7 +48,16 @@ const LessonNavigation = ({
           <IconArrowRight />
         </Button>
       </div>
-      <Button onClick={() => setExpandedPlayer(!expandedPlayer)} className={'p-5'}>{expandedPlayer ? "Mặc định" : "Mở rộng"}</Button>
+      <div className='flex gap-x-3 '>
+
+        <RatingButton
+          courseId={course}
+          userId={userId}
+          initialHasRated={hasRated}
+        />
+        <Button onClick={() => setExpandedPlayer(!expandedPlayer)} className={'p-5'}>{expandedPlayer ? "Mặc định" : "Mở rộng"}</Button>
+      </div>
+
     </div>
   );
 };

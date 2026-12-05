@@ -6,7 +6,17 @@ import { IconPlay, IconStudy, IconUsers } from '@/components/icon'
 import { ICourseUpdateParams, TCreateUserParams } from '@/types'
 import { useState } from 'react'
 
-const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCreateUserParams | undefined }) => {
+import { formatDuration } from '@/utils'
+
+const CourseWidget = ({
+  course,
+  user,
+  duration,
+}: {
+  course: ICourseUpdateParams
+  user: TCreateUserParams | undefined
+  duration?: number
+}) => {
   const [price, setPrice] = useState(course.sale_price)
   const [coupon, setCoupon] = useState('');
 
@@ -25,7 +35,7 @@ const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCr
       <ul className="mb-5 flex flex-col gap-2 text-sm text-slate-500">
         <li className='flex items-center gap-2'>
           <IconPlay className='size-4' />
-          <span>30h học</span>
+          <span>{duration ? `${formatDuration(duration)} học` : '30h học'}</span>
         </li>
         <li className='flex items-center gap-2'>
           <IconPlay className='size-4' />
@@ -41,8 +51,8 @@ const CourseWidget = ({ course, user }: { course: ICourseUpdateParams, user: TCr
         </li>
       </ul>
 
-      <ButtonEnroll user={JSON.parse(JSON.stringify(user))} courseId={course._id} amount={price} coupon={coupon} />
-      <CouponForm setCouponId={setCoupon} setPrice={setPrice} courseId={course._id} originalPrice={price} />
+      <ButtonEnroll user={user ? JSON.parse(JSON.stringify(user)) : null} courseId={course._id} amount={price} coupon={coupon} />
+      <CouponForm setCouponId={setCoupon} setPrice={setPrice} courseId={course._id} originalPrice={course.sale_price} />
     </div>
   )
 }

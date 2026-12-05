@@ -8,7 +8,6 @@ const OrderDetail = async ({ params }: { params: Promise<{ code: string }> }) =>
   if (!res.success) return <PageNotFound />
 
   const orderDetail = res.order
-  console.log("🚀 ~ OrderDetails ~ orderDetail:", orderDetail)
   if (!orderDetail || Array.isArray(orderDetail)) return <PageNotFound />
   const courseTitle =
     orderDetail.course &&

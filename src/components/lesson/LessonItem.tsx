@@ -5,7 +5,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { createHistory } from '@/lib/actions/history.actions';
 import { cn } from 'cn'
 import Link from 'next/link'
-import { ur } from 'zod/v4/locales';
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 interface LessonItemProps {
   lesson: ILesson;
@@ -16,23 +17,28 @@ interface LessonItemProps {
 }
 
 const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: LessonItemProps) => {
-  const handleCommitLesson = async (checked: boolean) => {
+  const router = useRouter();
+  const [checked, setChecked] = useState(isChecked);
+
+  useEffect(() => {
+    setChecked(isChecked);
+  }, [isChecked]);
+
+  const handleCommitLesson = async (nextChecked: boolean) => {
+    setChecked(nextChecked);
     try {
       await createHistory({
         params: {
           course: lesson.course.toString(),
           lesson: lesson._id,
-          checked,
+          checked: nextChecked,
           path: href || "/",
         },
-      })
+      });
+      router.refresh();
     } catch (error) {
-
+      setChecked(!nextChecked);
     }
-
-
-
-
   }
   const content = (
     <div
@@ -46,9 +52,9 @@ const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: Le
       {href && (
         <div onClick={(e) => e.stopPropagation()}>
           <Checkbox
-            defaultChecked={isChecked}
+            checked={checked}
             className='shrink-0 text-white size-5'
-            onCheckedChange={(checked) => handleCommitLesson(checked)}
+            onCheckedChange={(val) => handleCommitLesson(Boolean(val))}
           />
         </div>
       )}

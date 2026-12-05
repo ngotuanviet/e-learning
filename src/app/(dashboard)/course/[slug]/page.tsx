@@ -1,9 +1,10 @@
 import PageNotFound from '@/app/not-found'
-import { IconPlay, IconStudy, IconUsers } from '@/components/icon'
+import { IconPlay, IconStar, IconStudy, IconUsers } from '@/components/icon'
 import IconCheck from '@/components/icon/IconCheck'
 import { Button } from '@/components/ui/button'
 import { courseLevelTitle } from '@/constants'
-import { getCourseBySlug } from '@/lib/actions/course.actions'
+import { getCourseBySlug, updateCourseView } from '@/lib/actions/course.actions'
+import { getRatingsByCourse } from '@/lib/actions/rating.actions'
 import { ECourseStatus } from '@/types/enums'
 import Image from 'next/image'
 
@@ -24,20 +25,33 @@ import ButtonEnroll from '@/app/(dashboard)/course/[slug]/ButtonEnroll'
 import CourseWidget from '@/app/(dashboard)/course/[slug]/CourseWidget'
 import AlreadyEnroll from '@/app/(dashboard)/course/[slug]/AlreadyEnroll'
 
+import { formatCourseDuration, formatDuration } from '@/utils'
+
+export const dynamic = "force-dynamic";
+
 const CourseDetail = async ({ params }: { params: { slug: string } }) => {
   const { slug } = await params
+  await updateCourseView({ slug })
   const res = await getCourseBySlug(slug)
   if (!res.success) return null
   if (res.course?.status !== ECourseStatus.APPROVED) return <PageNotFound />
   const course = res.course
   const lectures = res.course.lectures
 
+  const allLessons = lectures?.flatMap((lecture: any) => lecture.lessons || []) || []
+  const totalLessons = allLessons.length
+  const totalDuration = allLessons.reduce((acc: number, cur: any) => acc + (cur.duration || 0), 0)
+
   const introUrl = await getVideoPlaybackUrl(course?.intro_url || "");
   const youtubeMatch = introUrl.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|[?&]v=)([^#&?]*).*/);
   const youtubeId = youtubeMatch && youtubeMatch[2].length === 11 ? youtubeMatch[2] : null;
   const isDirectVideo = !youtubeId && Boolean(introUrl.includes(".mp4") || introUrl.includes(".webm") || introUrl.includes("r2.dev") || introUrl.includes("r2.cloudflarestorage.com") || introUrl.includes("/videos/"));
   const { userId } = await auth();
-  const findUser = await getUserById(userId || "")
+  const [findUser, ratingRes] = await Promise.all([
+    getUserById(userId || ""),
+    getRatingsByCourse(course._id),
+  ]);
+  const ratings = ratingRes.ratings || [];
 
 
   return (
@@ -76,16 +90,16 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
         <BoxSection title='Thông tin' >
           <div className='grid grid-cols-4 gap-5 mb-10'>
             <BoxInfo title='Bài học '>
-              100
+              {totalLessons}
             </BoxInfo>
             <BoxInfo title='Lượt xem '>
-              {course?.views.toLocaleString()}
+              {course?.views ? course.views.toLocaleString() : 0}
             </BoxInfo>
             <BoxInfo title='Trình độ '>
               {courseLevelTitle[course.level]}
             </BoxInfo>
             <BoxInfo title='Thời lượng '>
-              100h45p
+              {formatCourseDuration(totalDuration)}
             </BoxInfo>
 
           </div>
@@ -123,12 +137,69 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
 
         </BoxSection>
 
+        <BoxSection title={`Đánh giá (${ratings.length})`}>
+          {ratings.length > 0 ? (
+            <div className='flex flex-col gap-4 mb-10'>
+              {ratings.map((item) => (
+                <div
+                  key={item._id}
+                  className='p-4 rounded-lg bg-white dark:bg-grayDarker border borderDarkMode flex flex-col gap-2'
+                >
+                  <div className='flex items-center justify-between gap-2'>
+                    <div className='flex items-center gap-3'>
+                      <div className='size-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center overflow-hidden shrink-0'>
+                        {item.user?.avatar ? (
+                          <img
+                            src={item.user.avatar}
+                            alt={item.user?.name || 'Học viên'}
+                            className='size-full object-cover'
+                          />
+                        ) : (
+                          (item.user?.name?.[0] || 'U').toUpperCase()
+                        )}
+                      </div>
+                      <div>
+                        <div className='font-semibold text-sm'>
+                          {item.user?.name || 'Học viên'}
+                        </div>
+                        <div className='text-xs text-slate-400'>
+                          {new Date(item.created_at).toLocaleDateString('vi-VN')}
+                        </div>
+                      </div>
+                    </div>
+                    <div className='flex items-center gap-1'>
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <IconStar
+                          key={idx}
+                          className={cn(
+                            'size-4',
+                            idx < item.rate
+                              ? 'text-amber-400 fill-amber-400'
+                              : 'text-gray-300 dark:text-gray-600'
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className='text-sm text-slate-600 dark:text-slate-300 leading-relaxed'>
+                    {item.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className='text-sm text-slate-400 mb-10'>
+              Chưa có đánh giá nào cho khóa học này.
+            </p>
+          )}
+        </BoxSection>
+
       </div>
       <div>
         {
           findUser.user?.courses?.includes(course._id) ? (<>
             <AlreadyEnroll />
-          </>) : <CourseWidget course={course} user={findUser?.user} />
+          </>) : <CourseWidget course={course} user={findUser?.user} duration={totalDuration} />
         }
 
       </div>

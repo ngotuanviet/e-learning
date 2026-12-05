@@ -2,7 +2,7 @@ import { ICoupon } from '@/app/database/coupon.model';
 import { ICourse } from '@/app/database/course.model';
 import { ILecture } from '@/app/database/lecture.model';
 import { ILesson } from '@/app/database/lesson.model';
-import { EOrderStatus } from '@/types/enums';
+import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus } from '@/types/enums';
 import { Schema } from 'mongoose';
 export type TActiveLinkProps = {
   url: string,
@@ -124,6 +124,7 @@ export type TGetAllCouponParams = {
   page?: number;
   limit?: number;
   search?: string;
+  status?: string;
 };
 export type TCreateCouponParams = {
   title: string;
@@ -142,4 +143,45 @@ export type TCouponParams = Omit<ICoupon, 'courses'> & {
 export type TUpdateCouponParams = {
   coupon: Partial<TCreateCouponParams>
 };
+
+// Rating
+export type TCreateRatingParams = {
+  rate: number;
+  content: string;
+  user: string;
+  course: string;
+};
+
+export type TGetAllRatingParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: ERatingStatus;
+};
+
+export type TUpdateRatingParams = {
+  id: string;
+  status: ERatingStatus;
+  path?: string;
+};
+
+export type TRatingItem = {
+  _id: string;
+  rate: number;
+  content: string;
+  status: ERatingStatus;
+  created_at: string;
+  user: {
+    _id: string;
+    name: string;
+    email?: string;
+    avatar?: string;
+  };
+  course: {
+    _id: string;
+    title: string;
+    slug: string;
+  };
+};
+
 

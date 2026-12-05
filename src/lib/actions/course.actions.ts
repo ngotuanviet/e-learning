@@ -26,6 +26,18 @@ export async function getCourseAllPublic(params: TGetAllCourseParams = {}): Prom
 
     const total = await Course.countDocuments({ _destroy: false, ...query });
     const course = await Course.find({ _destroy: false, ...query })
+      .populate({
+        path: "lectures",
+        model: Lecture,
+        select: "lessons",
+        match: { _destroy: false },
+        populate: {
+          path: "lessons",
+          model: Lesson,
+          select: "duration",
+          match: { _destroy: false }
+        }
+      })
       .skip(skip)
       .limit(limit)
       .sort({ created_at: -1 })
@@ -72,6 +84,18 @@ export async function getCourseAll(params: TGetAllCourseParams): Promise<{ succe
 
     const total = await Course.countDocuments({ _destroy: false, ...query });
     const course = await Course.find({ _destroy: false, ...query })
+      .populate({
+        path: "lectures",
+        model: Lecture,
+        select: "lessons",
+        match: { _destroy: false },
+        populate: {
+          path: "lessons",
+          model: Lesson,
+          select: "duration",
+          match: { _destroy: false }
+        }
+      })
       .skip(skip)
       .limit(limit)
       .sort({ created_at: -1 })
@@ -124,6 +148,29 @@ export async function createCourse(courseData: TCreateCourseParams): Promise<{ s
     };
   }
 }
+export async function updateCourseView(params: { slug: string } | string): Promise<{ success: boolean; views?: number }> {
+  try {
+    await connectMongo();
+    const slug = typeof params === 'string' ? params : params?.slug;
+    if (!slug) return { success: false };
+
+    const course = await Course.findOneAndUpdate(
+      { slug, _destroy: false },
+      { $inc: { views: 1 } },
+      { new: true }
+    ).select('views');
+    return {
+      success: true,
+      views: course?.views || 0,
+    };
+  } catch (error) {
+    console.error("Error updating course view:", error);
+    return { success: false };
+  }
+}
+
+export const updateCourseViews = updateCourseView;
+
 export async function getCourseBySlug(slug: string): Promise<{ success: boolean; message?: string; course: ICourseUpdateParams | undefined; total?: number; }> {
   try {
     await connectMongo();

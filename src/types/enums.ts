@@ -31,5 +31,9 @@ enum ECouponType {
   PERCENT = "PERCENT",
   AMOUNT = "AMOUNT"
 }
+enum ERatingStatus {
+  ACTIVE = "ACTIVE",
+  UNACTIVE = "UNACTIVE"
+}
 
-export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus, ECouponType };
+export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus, ECouponType, ERatingStatus };

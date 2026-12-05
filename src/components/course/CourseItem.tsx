@@ -1,21 +1,28 @@
 import { ICourse } from '@/app/database/course.model'
 import { IconClock, IconEye, IconStar } from '@/components/icon'
 import { commonClassNames } from '@/constants'
+import { formatCourseDuration } from '@/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 
 const CourseItem = ({ data, cta, url }: { data: ICourse, cta?: string, url?: string }) => {
+  const totalDuration = (data as any)?.lectures
+    ?.flatMap((lecture: any) => lecture?.lessons || [])
+    ?.reduce((acc: number, cur: any) => acc + (cur?.duration || 0), 0) || 0;
+
+  const durationText = totalDuration > 0 ? formatCourseDuration(totalDuration) : '30h';
+
   const courseInfo = [
     {
-      title: data.views,
+      title: data.views?.toLocaleString() || 0,
       icon: (className?: string) => <IconEye className={className} />
     },
     {
-      title: data.rating[0],
+      title: data.rating?.[0] || 5,
       icon: (className?: string) => <IconStar className={className} />
     },
     {
-      title: "30h25p",
+      title: durationText,
       icon: (className?: string) => <IconClock className={className} />
     }
   ]

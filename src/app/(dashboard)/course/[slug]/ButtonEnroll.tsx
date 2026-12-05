@@ -10,7 +10,7 @@ type ButtonProps = {
   user: IUser | null | undefined,
   courseId: string,
   amount: number,
-  coupon: string
+  coupon?: string
 }
 const ButtonEnroll = ({ user, courseId, amount, coupon }: ButtonProps) => {
   const router = useRouter()
@@ -20,7 +20,15 @@ const ButtonEnroll = ({ user, courseId, amount, coupon }: ButtonProps) => {
       return;
     }
     // create new order
-    const res = await createOrder({ code: createOrderCode(), user: user._id, course: courseId, total: amount, amount: amount, coupon: coupon, status: EOrderStatus.PENDING })
+    const res = await createOrder({
+      code: createOrderCode(),
+      user: user._id,
+      course: courseId,
+      total: amount,
+      amount: amount,
+      coupon: coupon || undefined,
+      status: EOrderStatus.PENDING,
+    })
     if (!res.success) {
       toast.error(res.message)
     }
