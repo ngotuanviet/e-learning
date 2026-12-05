@@ -6,7 +6,7 @@ import { createHistory } from '@/lib/actions/history.actions';
 import { cn } from 'cn'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 interface LessonItemProps {
   lesson: ILesson;
@@ -18,11 +18,13 @@ interface LessonItemProps {
 
 const LessonItem = ({ href, lesson, className, isActive, isChecked = false }: LessonItemProps) => {
   const router = useRouter();
+  const [prevIsChecked, setPrevIsChecked] = useState(isChecked);
   const [checked, setChecked] = useState(isChecked);
 
-  useEffect(() => {
+  if (isChecked !== prevIsChecked) {
+    setPrevIsChecked(isChecked);
     setChecked(isChecked);
-  }, [isChecked]);
+  }
 
   const handleCommitLesson = async (nextChecked: boolean) => {
     setChecked(nextChecked);

@@ -121,7 +121,7 @@ export async function getRatings(params: TGetAllRatingParams = {}): Promise<{
 
     const { page = 1, limit = 10, search, status } = params;
     const skip = (page - 1) * limit;
-    const query: any = {};
+    const query: Record<string, unknown> = {};
 
     if (search) {
       query.content = { $regex: search, $options: "i" };
