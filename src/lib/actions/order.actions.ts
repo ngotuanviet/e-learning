@@ -40,7 +40,7 @@ export async function getOrderDetails(code: string): Promise<{ success: boolean,
     await connectMongo();
     const order = await Order.findOne({ code: code }).populate({
       path: "course",
-      select: "-_id title"
+      select: "_id title slug"
     }).populate({
       path: "user",
       select: "name"
@@ -60,6 +60,26 @@ export async function getOrderDetails(code: string): Promise<{ success: boolean,
     return {
       success: false
     }
+  }
+}
+
+export async function getOrderStatusByCode(code: string): Promise<{
+  success: boolean;
+  status?: EOrderStatus;
+}> {
+  try {
+    await connectMongo();
+    const order = await Order.findOne({ code }).select("status").lean();
+    if (!order) {
+      return { success: false };
+    }
+    return {
+      success: true,
+      status: order.status,
+    };
+  } catch (error) {
+    console.error("Error checking order status:", error);
+    return { success: false };
   }
 }
 export async function getOrdersAll(params: TGetAllOrderParams): Promise<{

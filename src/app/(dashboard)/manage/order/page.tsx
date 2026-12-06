@@ -1,6 +1,8 @@
+import PageNotFound from '@/app/not-found';
 import OrderManage from '@/components/order/OrderManage';
 import { getOrdersAll } from '@/lib/actions/order.actions';
-import { EOrderStatus } from '@/types/enums';
+import { checkUserRole } from '@/lib/auth-guard';
+import { EOrderStatus, EUserRole } from '@/types/enums';
 
 interface PageOrderProps {
   searchParams: Promise<{
@@ -11,6 +13,9 @@ interface PageOrderProps {
 }
 
 const PageOrder = async ({ searchParams }: PageOrderProps) => {
+  const isAdmin = await checkUserRole([EUserRole.ADMIN]);
+  if (!isAdmin) return <PageNotFound />;
+
   const { page, search, status } = await searchParams;
   const filterStatus = status ? status : undefined;
   const res = await getOrdersAll({

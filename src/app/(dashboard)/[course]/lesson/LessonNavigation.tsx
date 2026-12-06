@@ -31,7 +31,7 @@ const LessonNavigation = ({
   };
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className='gap-3 flex text-white'>
         <Button
           type="button"
@@ -57,7 +57,7 @@ const LessonNavigation = ({
           userId={userId}
           initialHasRated={hasRated}
         />
-        <Button onClick={() => setExpandedPlayer(!expandedPlayer)} className={'p-5'}>{expandedPlayer ? "Mặc định" : "Mở rộng"}</Button>
+        <Button onClick={() => setExpandedPlayer(!expandedPlayer)} className={'hidden lg:inline-flex p-5'}>{expandedPlayer ? "Mặc định" : "Mở rộng"}</Button>
       </div>
 
     </div>

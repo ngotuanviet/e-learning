@@ -74,7 +74,7 @@ const LessonItemUpdate = ({
     <div>LessonItemUpdate
 
       <form id="form-lesson-update" onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
 
           <Controller
             name="title"

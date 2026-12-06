@@ -18,7 +18,7 @@ export const createHistory = async ({ params }: { params: TCreateHistoryParams }
     if (params.checked) {
       await History.findOneAndUpdate(historyData, historyData, {
         upsert: true,
-        new: true,
+        returnDocument: "after",
       });
     } else {
       await History.deleteMany(historyData);

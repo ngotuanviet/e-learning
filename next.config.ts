@@ -38,6 +38,12 @@ const nextConfig: NextConfig = {
         hostname: 'utfs.io',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'qr.sepay.vn',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

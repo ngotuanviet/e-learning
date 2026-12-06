@@ -157,7 +157,7 @@ export async function updateCourseView(params: { slug: string } | string): Promi
     const course = await Course.findOneAndUpdate(
       { slug, _destroy: false },
       { $inc: { views: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('views');
     return {
       success: true,

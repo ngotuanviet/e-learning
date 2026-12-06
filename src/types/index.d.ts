@@ -22,7 +22,8 @@ export type TCreateUserParams = {
   name?: string,
   courses?: string[],
   avatar?: string,
-  role?: string,
+  role?: EUserRole,
+  status?: EUserStatus,
 }
 // Course
 export type TCreateCourseParams = {

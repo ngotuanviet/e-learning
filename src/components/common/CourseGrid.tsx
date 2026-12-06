@@ -2,9 +2,9 @@ import React from 'react'
 
 const CourseGrid = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div> <div className='grid gap-4 xs:grid-cols-1 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 2xl:grid-cols-4 xl:grid-cols-4 lg:gap-8 mt-8 course-slider'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-8 mt-8'>
       {children}
-    </div></div>
+    </div>
   )
 }
 

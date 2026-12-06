@@ -1,30 +1,41 @@
-import PageNotFound from '@/app/not-found'
-import { getOrderDetails } from '@/lib/actions/order.actions'
-import React from 'react'
+import PageNotFound from '@/app/not-found';
+import OrderPayment from '@/components/order/OrderPayment';
+import { getOrderDetails } from '@/lib/actions/order.actions';
+import React from 'react';
+
+export const dynamic = 'force-dynamic';
 
 const OrderDetail = async ({ params }: { params: Promise<{ code: string }> }) => {
-  const { code } = await params
-  const res = await getOrderDetails(code)
-  if (!res.success) return <PageNotFound />
+  const { code } = await params;
+  const res = await getOrderDetails(code);
+  if (!res.success) return <PageNotFound />;
 
-  const orderDetail = res.order
-  if (!orderDetail || Array.isArray(orderDetail)) return <PageNotFound />
+  const orderDetail = res.order;
+  if (!orderDetail || Array.isArray(orderDetail)) return <PageNotFound />;
+
   const courseTitle =
     orderDetail.course &&
-      typeof orderDetail.course === 'object' &&
-      'title' in orderDetail.course
+    typeof orderDetail.course === 'object' &&
+    'title' in orderDetail.course
       ? String(orderDetail.course.title)
-      : 'Khóa học'
+      : 'Khóa học';
+
+  const courseSlug =
+    orderDetail.course &&
+    typeof orderDetail.course === 'object' &&
+    'slug' in orderDetail.course
+      ? String(orderDetail.course.slug)
+      : undefined;
+
   return (
-    <div>
-      <p>
-        Cảm ơn bạn đã mua khoá học
-        <strong className='text-primary'> {courseTitle} </strong> với số tiền là
-        <strong className='text-red-400'> {orderDetail.total.toLocaleString()}đ </strong>
-      </p>
-      <p>Bạn vui lòng thanh toán theo thông tin tài khoản dưới đây với nội dung <strong className='text-primary'>{orderDetail.code}</strong></p>
-    </div>
-  )
-}
+    <OrderPayment
+      code={orderDetail.code}
+      total={orderDetail.total || 0}
+      initialStatus={orderDetail.status}
+      courseTitle={courseTitle}
+      courseSlug={courseSlug}
+    />
+  );
+};
 
 export default OrderDetail;

@@ -160,7 +160,7 @@ export async function updateCommentStatus({
     const updated = await Comment.findByIdAndUpdate(
       id,
       { status },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!updated) {
       return { success: false, message: "Không tìm thấy bình luận" };

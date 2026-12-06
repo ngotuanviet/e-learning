@@ -7,7 +7,7 @@ import User from "@/app/database/user.model";
 import { connectMongo } from "@/lib/mongoose";
 import { TCreateUserParams, TGetAllUserParams, TMemberItem } from "@/types";
 import { ECourseStatus, EUserRole, EUserStatus } from "@/types/enums";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 
 export default async function createUser(params: TCreateUserParams): Promise<{ success: boolean; user: TCreateUserParams | undefined }> {
@@ -24,10 +24,76 @@ export default async function createUser(params: TCreateUserParams): Promise<{ s
 }
 export async function getUserById(id: string): Promise<{ success: boolean; user: TCreateUserParams | undefined }> {
   try {
+    if (!id) {
+      return {
+        success: false,
+        user: undefined,
+      };
+    }
+
     await connectMongo();
-    const user = await User.findOne({
+    let user = await User.findOne({
       clerkId: id,
     }).lean();
+
+    // Auto-sync Clerk user into MongoDB if webhook hasn't created them yet
+    if (!user) {
+      const clerkUser = await currentUser();
+      if (clerkUser && clerkUser.id === id) {
+        const email =
+          clerkUser.emailAddresses?.[0]?.emailAddress || `${id}@clerk.local`;
+        const baseUsername =
+          clerkUser.username || email.split("@")[0] || id;
+        const name =
+          `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() ||
+          baseUsername;
+
+        // If an account with this email already exists (e.g. recreated Clerk account), link its clerkId
+        const existingByEmail = await User.findOne({ email }).lean();
+        if (existingByEmail) {
+          user = await User.findOneAndUpdate(
+            { _id: existingByEmail._id },
+            {
+              clerkId: id,
+              ...(clerkUser.imageUrl ? { avatar: clerkUser.imageUrl } : {}),
+            },
+            { returnDocument: "after" }
+          ).lean();
+        } else {
+          try {
+            user = await User.findOneAndUpdate(
+              { clerkId: id },
+              {
+                $setOnInsert: {
+                  clerkId: id,
+                  username: baseUsername,
+                  name,
+                  email,
+                  avatar: clerkUser.imageUrl || "",
+                },
+              },
+              { upsert: true, returnDocument: "after" }
+            ).lean();
+          } catch {
+            // Handle potential username uniqueness collision
+            user = await User.findOneAndUpdate(
+              { clerkId: id },
+              {
+                $setOnInsert: {
+                  clerkId: id,
+                  username: `${baseUsername}_${id.slice(-4)}`,
+                  name,
+                  email,
+                  avatar: clerkUser.imageUrl || "",
+                },
+              },
+              { upsert: true, returnDocument: "after" }
+            ).lean();
+          }
+        }
+      }
+    }
+
     if (!user) {
       return {
         success: false,
@@ -177,7 +243,7 @@ export async function updateUser({
     if (status) updateData.status = status;
 
     const updated = await User.findByIdAndUpdate(targetUserId, updateData, {
-      new: true,
+      returnDocument: "after",
     });
     if (!updated) {
       return { success: false, message: "Không tìm thấy thành viên" };
@@ -227,7 +293,7 @@ export async function toggleUserCourse({
         : { $pull: { courses: courseId } };
 
     const updated = await User.findByIdAndUpdate(targetUserId, updateQuery, {
-      new: true,
+      returnDocument: "after",
     });
     if (!updated) {
       return { success: false, message: "Không tìm thấy thành viên" };

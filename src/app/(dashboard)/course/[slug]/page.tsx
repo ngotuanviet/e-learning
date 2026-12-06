@@ -55,7 +55,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
 
 
   return (
-    <div className='grid lg:grid-cols-[2fr_1fr] gap-10 '>
+    <div className='grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 lg:gap-10'>
       <div>
         <div className='relative aspect-video mb-5 overflow-hidden rounded-lg bg-black'>
           {isDirectVideo ? (
@@ -88,7 +88,7 @@ const CourseDetail = async ({ params }: { params: { slug: string } }) => {
         <BoxSection title='Mô tả' >
           <div className='mb-1 leading-normal'> {course?.description}</div></BoxSection>
         <BoxSection title='Thông tin' >
-          <div className='grid grid-cols-4 gap-5 mb-10'>
+          <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 mb-8'>
             <BoxInfo title='Bài học '>
               {totalLessons}
             </BoxInfo>

@@ -2,7 +2,7 @@
 import { IUser } from '@/app/database/user.model'
 import { Button } from '@/components/ui/button'
 import { createOrder } from '@/lib/actions/order.actions'
-import { EOrderStatus } from '@/types/enums'
+import { EOrderStatus, EUserStatus } from '@/types/enums'
 import { createOrderCode } from '@/utils'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -17,6 +17,10 @@ const ButtonEnroll = ({ user, courseId, amount, coupon }: ButtonProps) => {
   const handleEnrollCourse = async () => {
     if (!user?.username) {
       toast.error("Vui lòng đăng nhập để mua khoá học này!")
+      return;
+    }
+    if (user.status === EUserStatus.BANNED) {
+      toast.error("Tài khoản của bạn đang bị khóa, không thể mua khóa học!")
       return;
     }
     // create new order

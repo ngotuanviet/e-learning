@@ -119,7 +119,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourseUpdatePar
     <div className="mt-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} autoComplete="off" className="flex flex-col gap-y-2">
-          <div className="grid grid-cols-2 md:grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 items-start">
             <FormField
               control={form.control}
               name="title"
@@ -493,7 +493,7 @@ const CourseUpdate = ({ slug, course }: { slug: string, course: ICourseUpdatePar
                   <FormControl>
                     <div className="flex flex-col gap-y-3">
                       {courseInfo?.qa?.map((qa, i) => (
-                        <div className="grid grid-cols-2 gap-5" key={i}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5" key={i}>
                           <Input
                             placeholder={`Câu hỏi số ${i + 1}`}
                             value={qa.question}

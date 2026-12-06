@@ -1,6 +1,8 @@
+import PageNotFound from '@/app/not-found';
 import MemberManage from '@/components/member/MemberManage';
 import { getCourseAllPublic } from '@/lib/actions/course.actions';
 import { getUserById, getUsers } from '@/lib/actions/user.actions';
+import { checkUserRole } from '@/lib/auth-guard';
 import { EUserRole, EUserStatus } from '@/types/enums';
 import { auth } from '@clerk/nextjs/server';
 
@@ -14,6 +16,9 @@ interface PageMemberProps {
 }
 
 const PageMember = async ({ searchParams }: PageMemberProps) => {
+  const isAdmin = await checkUserRole([EUserRole.ADMIN]);
+  if (!isAdmin) return <PageNotFound />;
+
   const [{ page, search, status, role }, { userId }] = await Promise.all([
     searchParams,
     auth(),

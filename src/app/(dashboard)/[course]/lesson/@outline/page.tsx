@@ -4,6 +4,7 @@ import { getHistory } from '@/lib/actions/history.actions';
 import { getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { getUserById } from '@/lib/actions/user.actions';
 import { ICourseUpdateLecture } from '@/types';
+import { EUserStatus } from '@/types/enums';
 import { auth } from '@clerk/nextjs/server';
 
 const OutlinePage = async ({
@@ -27,7 +28,9 @@ const OutlinePage = async ({
     getLessonBySlug({ slug, course }),
   ]);
 
-  if (!findUser?.user || !res?.success || !res?.data) return <PageNotFound />;
+  if (!findUser?.user || findUser.user.status === EUserStatus.BANNED || !res?.success || !res?.data) {
+    return <PageNotFound />;
+  }
 
   const lessonCurrent = res.data;
   const courseId = lessonCurrent.course ? String(lessonCurrent.course) : course;

@@ -215,7 +215,7 @@ export async function updateRating({
     const updated = await Rating.findByIdAndUpdate(
       id,
       { status },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!updated) {
       return { success: false, message: "Không tìm thấy đánh giá" };

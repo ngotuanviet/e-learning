@@ -117,7 +117,7 @@ const CourseManage = ({ course = [], total = 0 }: CourseManageProps) => {
                 <TableRow key={c._id} >
                   <TableCell width={'600px'} >
                     <div className="flex items-center gap-3">
-                      <Image alt='' className='shrink-0 size-16 rounded-lg object-cover' src={c.image || './vercel.svg'} width={80} height={80} />
+                      <Image alt='' className='shrink-0 size-16 rounded-lg object-cover' src={c.image || '/vercel.svg'} width={80} height={80} />
                       <div className='flex flex-col gap-1'>
                         <h3 className='font-bold text-sm lg:text-base'>{c.title}</h3>
                         <h4 className='text-sm text-slate-500'>{new Date(c.created_at).toLocaleDateString('vi')}</h4>
