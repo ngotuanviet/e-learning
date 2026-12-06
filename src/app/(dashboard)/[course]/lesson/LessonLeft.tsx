@@ -53,6 +53,7 @@ const LessonLeft = ({
 }: LessonLeftProps) => {
   const router = useRouter();
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { expandedPlayer } = useGlobalStore()
   // Lưu lịch sử bài học vừa xem vào localStorage
   useEffect(() => {
@@ -140,23 +141,44 @@ const LessonLeft = ({
     };
   }, [youtubeId, handleVideoEnded]);
 
+  // Dừng video / audio khi unmount hoặc chuyển bài học
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    const iframeEl = iframeRef.current;
+    return () => {
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.load();
+      }
+      if (iframeEl?.contentWindow) {
+        iframeEl.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+          '*'
+        );
+      }
+    };
+  }, [lessonId]);
+
   return (
     <div>
       <div className="relative mb-5 aspect-video overflow-hidden rounded-lg bg-black">
         {isDirectVideo ? (
           <video
+            key={lessonId || resolvedUrl}
+            ref={videoRef}
             className="w-full h-full rounded-lg bg-black object-contain"
             controls
-            autoPlay
             playsInline
             src={resolvedUrl}
             onEnded={handleVideoEnded}
           />
         ) : youtubeId ? (
           <iframe
+            key={lessonId || youtubeId}
             ref={iframeRef}
             className="w-full h-full object-fill rounded-lg"
-            src={`https://www.youtube.com/embed/${youtubeId}?enablejsapi=1&rel=0&autoplay=1`}
+            src={`https://www.youtube.com/embed/${youtubeId}?enablejsapi=1&rel=0`}
             title="Lesson Video"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -169,7 +191,14 @@ const LessonLeft = ({
         )}
       </div>
 
-      <LessonNavigation userId={userId} hasRated={hasRated} nextLesson={nextLesson} prevLesson={prevLesson} course={course} />
+      <LessonNavigation
+        courseId={courseId}
+        userId={userId}
+        hasRated={hasRated}
+        nextLesson={nextLesson}
+        prevLesson={prevLesson}
+        course={course}
+      />
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <Heading className="mt-0">{title}</Heading>

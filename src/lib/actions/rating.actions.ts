@@ -11,7 +11,15 @@ import {
   TUpdateRatingParams,
 } from "@/types";
 import { ERatingStatus } from "@/types/enums";
+import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
+
+async function resolveCourseId(courseOrSlug: string): Promise<string | null> {
+  if (!courseOrSlug) return null;
+  if (mongoose.isValidObjectId(courseOrSlug)) return courseOrSlug;
+  const found = await Course.findOne({ slug: courseOrSlug }).select("_id").lean();
+  return found ? String(found._id) : null;
+}
 
 async function syncCourseRating(courseId: string) {
   const activeRatings = await Rating.find({
@@ -56,7 +64,15 @@ export async function createRating(params: TCreateRatingParams): Promise<{
       };
     }
 
-    const existingRating = await Rating.findOne({ user, course });
+    const resolvedCourseId = await resolveCourseId(course);
+    if (!resolvedCourseId) {
+      return {
+        success: false,
+        message: "Không tìm thấy khóa học",
+      };
+    }
+
+    const existingRating = await Rating.findOne({ user, course: resolvedCourseId });
     if (existingRating) {
       return {
         success: false,
@@ -66,7 +82,7 @@ export async function createRating(params: TCreateRatingParams): Promise<{
 
     await Rating.create({
       user,
-      course,
+      course: resolvedCourseId,
       rate: Math.min(5, Math.max(1, Number(rate) || 5)),
       content: content.trim(),
       status: ERatingStatus.UNACTIVE,
@@ -95,7 +111,9 @@ export async function getRatingByUserCourse({
   try {
     await connectMongo();
     if (!userId || !courseId) return { exists: false };
-    const rating = await Rating.findOne({ user: userId, course: courseId })
+    const resolvedCourseId = await resolveCourseId(courseId);
+    if (!resolvedCourseId) return { exists: false };
+    const rating = await Rating.findOne({ user: userId, course: resolvedCourseId })
       .select("rate content status")
       .lean();
     if (!rating) return { exists: false };

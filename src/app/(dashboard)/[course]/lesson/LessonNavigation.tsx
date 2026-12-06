@@ -11,12 +11,14 @@ const LessonNavigation = ({
   prevLesson,
   nextLesson,
   course,
+  courseId,
   userId,
   hasRated
 }: {
   prevLesson: ILesson | undefined;
   nextLesson: ILesson | undefined;
   course: string;
+  courseId?: string;
   userId: string | undefined;
   hasRated: boolean;
 }) => {
@@ -51,7 +53,7 @@ const LessonNavigation = ({
       <div className='flex gap-x-3 '>
 
         <RatingButton
-          courseId={course}
+          courseId={courseId || course}
           userId={userId}
           initialHasRated={hasRated}
         />
