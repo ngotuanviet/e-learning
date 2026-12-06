@@ -1,7 +1,7 @@
 import { IconExplore, IconPlay, IconOrder, IconStudy, IconUsers, IconComment, IconStar } from "@/components/icon";
 
 import { TMenuItem } from "@/types";
-import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus } from "@/types/enums";
+import { ECommentStatus, ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus, EUserRole, EUserStatus } from "@/types/enums";
 import { title } from "process";
 import z from "zod/v3";
 
@@ -172,6 +172,72 @@ export const ratingList: {
     { title: "Bình thường", value: 3 },
     { title: "Tốt", value: 4 },
     { title: "Rất tốt", value: 5 },
+  ];
+
+export const commentStatus: {
+  title: string;
+  value: ECommentStatus;
+  className?: string;
+}[] = [
+    {
+      title: "Đã duyệt",
+      value: ECommentStatus.APPROVED,
+      className: "text-green-500 bg-green-500/10",
+    },
+    {
+      title: "Chờ duyệt",
+      value: ECommentStatus.PENDING,
+      className: "text-orange-500 bg-orange-500/10",
+    },
+    {
+      title: "Từ chối",
+      value: ECommentStatus.REJECTED,
+      className: "text-red-500 bg-red-500/10",
+    },
+  ];
+
+export const userStatus: {
+  title: string;
+  value: EUserStatus;
+  className?: string;
+}[] = [
+    {
+      title: "Hoạt động",
+      value: EUserStatus.ACTIVE,
+      className: "text-green-500 bg-green-500/10",
+    },
+    {
+      title: "Chưa kích hoạt",
+      value: EUserStatus.UNACTIVE,
+      className: "text-orange-500 bg-orange-500/10",
+    },
+    {
+      title: "Bị khóa",
+      value: EUserStatus.BANNED,
+      className: "text-red-500 bg-red-500/10",
+    },
+  ];
+
+export const userRole: {
+  title: string;
+  value: EUserRole;
+  className?: string;
+}[] = [
+    {
+      title: "Quản trị viên",
+      value: EUserRole.ADMIN,
+      className: "text-purple-500 bg-purple-500/10",
+    },
+    {
+      title: "Giảng viên",
+      value: EUserRole.EXPERT,
+      className: "text-blue-500 bg-blue-500/10",
+    },
+    {
+      title: "Học viên",
+      value: EUserRole.USER,
+      className: "text-slate-500 bg-slate-500/10",
+    },
   ];
 export const commonClassNames = {
   status: ' border border-current rounded-md font-medium px-3 py-1 text-sm whitespace-nowrap ',

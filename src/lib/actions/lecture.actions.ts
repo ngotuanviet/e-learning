@@ -55,3 +55,36 @@ export async function updateLecture({ lectureId, path, updateData }: IUpdateLect
     };
   }
 }
+
+export async function reorderLectures({
+  courseId,
+  lectureIds,
+  path,
+}: {
+  courseId: string;
+  lectureIds: string[];
+  path?: string;
+}): Promise<{ success: boolean; message: string }> {
+  try {
+    await connectMongo();
+    await Course.findByIdAndUpdate(courseId, { lectures: lectureIds });
+    await Promise.all(
+      lectureIds.map((id, index) =>
+        Lecture.findByIdAndUpdate(id, { order: index + 1 })
+      )
+    );
+    if (path) {
+      revalidatePath(path.split("?")[0]);
+    }
+    return {
+      success: true,
+      message: "Cập nhật thứ tự chương thành công",
+    };
+  } catch (error) {
+    console.error("Error reordering lectures:", error);
+    return {
+      success: false,
+      message: "Không thể cập nhật thứ tự chương",
+    };
+  }
+}

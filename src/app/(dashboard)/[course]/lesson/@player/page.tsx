@@ -1,5 +1,6 @@
 import LessonLeft from '@/app/(dashboard)/[course]/lesson/LessonLeft';
 import PageNotFound from '@/app/not-found';
+import { getCommentsByLesson } from '@/lib/actions/comment.actions';
 import { getLessonBySlug } from '@/lib/actions/lesson.actions';
 import { getRatingByUserCourse } from '@/lib/actions/rating.actions';
 import { getUserById } from '@/lib/actions/user.actions';
@@ -51,9 +52,10 @@ const PlayerPage = async ({
   const contentLesson = lessonCurrent.content;
   const url = `/${course}/lesson?slug=${slug}`;
   const userMongoId = String((findUser.user as any)._id || '');
-  const [playableVideoUrl, userRatingRes] = await Promise.all([
+  const [playableVideoUrl, userRatingRes, commentRes] = await Promise.all([
     getVideoPlaybackUrl(lessonCurrent?.video_url || ''),
     getRatingByUserCourse({ userId: userMongoId, courseId }),
+    getCommentsByLesson(String(lessonCurrent._id)),
   ]);
 
   return (
@@ -62,6 +64,7 @@ const PlayerPage = async ({
       courseId={courseId}
       userId={userMongoId}
       hasRated={userRatingRes.exists}
+      comments={commentRes.comments}
       title={lessonCurrent?.title}
       prevLesson={prevLesson}
       nextLesson={nextLesson}

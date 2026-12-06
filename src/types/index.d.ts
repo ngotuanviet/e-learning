@@ -2,7 +2,7 @@ import { ICoupon } from '@/app/database/coupon.model';
 import { ICourse } from '@/app/database/course.model';
 import { ILecture } from '@/app/database/lecture.model';
 import { ILesson } from '@/app/database/lesson.model';
-import { ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus } from '@/types/enums';
+import { ECommentStatus, ECouponType, ECourseLevel, ECourseStatus, EOrderStatus, ERatingStatus, EUserRole, EUserStatus } from '@/types/enums';
 import { Schema } from 'mongoose';
 export type TActiveLinkProps = {
   url: string,
@@ -85,6 +85,7 @@ export type TUpdateLessonParams = {
     duration?: number,
     content?: string,
     video_url?: string,
+    _destroy?: boolean,
   }
 }
 // History
@@ -182,6 +183,72 @@ export type TRatingItem = {
     title: string;
     slug: string;
   };
+};
+
+// Comment
+export type TCreateCommentParams = {
+  content: string;
+  lesson: string;
+  user: string;
+  parentId?: string | null;
+  level?: number;
+  path?: string;
+};
+
+export type TGetAllCommentParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: ECommentStatus;
+};
+
+export type TCommentItem = {
+  _id: string;
+  content: string;
+  lesson:
+    | string
+    | {
+        _id: string;
+        title: string;
+        slug: string;
+      };
+  user: {
+    _id: string;
+    name: string;
+    email?: string;
+    avatar?: string;
+  };
+  parentId?: string | null;
+  level: number;
+  status: ECommentStatus;
+  created_at: string;
+  replies?: TCommentItem[];
+};
+
+// Member
+export type TGetAllUserParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: EUserStatus;
+  role?: EUserRole;
+};
+
+export type TMemberItem = {
+  _id: string;
+  clerkId: string;
+  name?: string;
+  username: string;
+  email: string;
+  avatar?: string;
+  courses: {
+    _id: string;
+    title: string;
+    slug: string;
+  }[];
+  status: EUserStatus;
+  role: EUserRole;
+  created_at: string;
 };
 
 

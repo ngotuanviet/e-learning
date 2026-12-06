@@ -35,5 +35,10 @@ enum ERatingStatus {
   ACTIVE = "ACTIVE",
   UNACTIVE = "UNACTIVE"
 }
+enum ECommentStatus {
+  APPROVED = "APPROVED",
+  PENDING = "PENDING",
+  REJECTED = "REJECTED"
+}
 
-export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus, ECouponType, ERatingStatus };
+export { EUserStatus, EUserRole, ECourseStatus, ECourseLevel, ELectureType, EOrderStatus, ECouponType, ERatingStatus, ECommentStatus };

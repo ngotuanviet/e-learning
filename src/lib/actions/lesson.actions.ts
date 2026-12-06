@@ -204,3 +204,43 @@ export const findAllLesson = async ({
     };
   }
 };
+
+export const reorderLessons = async ({
+  lectures,
+  path,
+}: {
+  lectures: { lectureId: string; lessonIds: string[] }[];
+  path?: string;
+}): Promise<{ success: boolean; message: string }> => {
+  try {
+    await connectMongo();
+    await Promise.all(
+      lectures.map(async ({ lectureId, lessonIds }) => {
+        await Lecture.findByIdAndUpdate(lectureId, { lessons: lessonIds });
+        await Promise.all(
+          lessonIds.map((lessonId, index) =>
+            Lesson.findByIdAndUpdate(lessonId, {
+              lecture: lectureId,
+              order: index + 1,
+            })
+          )
+        );
+      })
+    );
+
+    if (path) {
+      revalidatePath(path.split("?")[0]);
+    }
+
+    return {
+      success: true,
+      message: "Cập nhật thứ tự bài học thành công",
+    };
+  } catch (error) {
+    console.error("Error reordering lessons:", error);
+    return {
+      success: false,
+      message: "Không thể cập nhật thứ tự bài học",
+    };
+  }
+};

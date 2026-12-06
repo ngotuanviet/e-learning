@@ -2,12 +2,13 @@
 
 import LessonNavigation from '@/app/(dashboard)/[course]/lesson/LessonNavigation';
 import { ILesson } from '@/app/database/lesson.model';
+import CommentSection from '@/components/comment/CommentSection';
 import Heading from '@/components/common/Heading';
 import RatingButton from '@/components/lesson/RatingButton';
-import { Button } from '@/components/ui/button';
 import { lastLessonKey } from '@/constants';
 import { createHistory } from '@/lib/actions/history.actions';
 import useGlobalStore from '@/store';
+import { TCommentItem } from '@/types';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
@@ -24,6 +25,7 @@ interface LessonLeftProps {
   courseId?: string;
   userId?: string;
   hasRated?: boolean;
+  comments?: TCommentItem[];
   videoId?: string;
   videoUrl?: string;
   nextLesson: ILesson | undefined;
@@ -39,6 +41,7 @@ const LessonLeft = ({
   courseId,
   userId,
   hasRated = false,
+  comments = [],
   videoId,
   videoUrl = '',
   nextLesson,
@@ -175,6 +178,15 @@ const LessonLeft = ({
         <div className="p-5 mt-10 rounded-lg bgDarkMode border borderDarkMode entry-content">
           <div dangerouslySetInnerHTML={{ __html: contentLesson }} />
         </div>
+      )}
+
+      {lessonId && (
+        <CommentSection
+          lessonId={lessonId}
+          userId={userId}
+          comments={comments}
+          path={url}
+        />
       )}
     </div>
   );
